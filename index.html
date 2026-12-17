@@ -878,21 +878,10 @@
                     el.textContent = obj.name;
                 }
 
-           el.addEventListener('contextmenu', ev => {
-                    if (!isDragMode) return;
-                    ev.preventDefault();
-                    ev.stopPropagation();
-                    const newName = prompt('แก้ไขชื่อ / ข้อความของวัตถุนี้:', obj.name);
-                    if (newName !== null && newName.trim() !== '') {
-                        obj.name = newName.trim();
-                        persistAll();
-                        renderMapObjects();
-                        if (typeof renderAdminObjectsTable === 'function' && document.getElementById('adm-objects-tbody')) {
-                            renderAdminObjectsTable();
-                        }
-                        showToast(`เปลี่ยนชื่อเป็น "${obj.name}" แล้ว`);
-                    }
-                });
+                el.addEventListener('pointerdown', startDragObject);
+                (isSafety ? safetyLayer : objLayer).appendChild(el);
+            });
+        }
 
         let activeDrag = null;
         function startDragObject(e) {
