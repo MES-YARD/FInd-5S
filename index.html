@@ -974,15 +974,18 @@
             activeSkidDrag.skid.block = block;
             activeSkidDrag.skid.yLocalMm = Math.round(((newY - (block - 1) * 180) / PX_PER_METER) * MM_PER_METER);
         }
-        function stopDragSkid() {
-            if (activeSkidDrag) {
-                persistAll();
-                showToast(`ย้ายสกิด ${activeSkidDrag.skid.code} -> X:${activeSkidDrag.skid.xMm} Y:${activeSkidDrag.skid.yLocalMm}`);
-            }
-            activeSkidDrag = null;
-            window.removeEventListener('mousemove', onDragSkid);
-            window.removeEventListener('mouseup', stopDragSkid);
-        }
+       function stopDragSkid() {
+    if (activeSkidDrag) {
+        const movedCode = activeSkidDrag.skid.code;
+        const mx = activeSkidDrag.skid.xMm;
+        const my = activeSkidDrag.skid.yLocalMm;
+        persistAll();
+        showToast(`ย้ายสกิด ${movedCode} สำเร็จ -> X:${mx} mm, Y:${my} mm`);
+    }
+    activeSkidDrag = null;
+    window.removeEventListener('mousemove', onDragSkid);
+    window.removeEventListener('mouseup', stopDragSkid);
+}
 
         // =========================================================================
         // 4. COORDINATE RESOLUTION (PIXEL <-> BLOCK / COLUMN / BEAM / SKID)
