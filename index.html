@@ -1728,7 +1728,13 @@
         window.updateObj = (id, k, v) => {
             const o = mapObjects.find(x => x.id === id);
             if (!o) return;
-            o[k] = (k === 'w' || k === 'h') ? Math.max(16, parseInt(v, 10) || 20) : v;
+            if (k === 'w' || k === 'h') {
+             o[k] = Math.max(16, parseInt(v, 10) || 20);
+         } else if (k === 'xPx' || k === 'yPx') {
+             o[k] = Math.max(0, parseInt(v, 10) || 0);
+         } else {
+             o[k] = v;
+         }
             persistAll(); renderMapObjects();
         };
         window.toggleObj = id => {
