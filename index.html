@@ -962,34 +962,54 @@
         // Drag logic for Skids
         let activeSkidDrag = null;
         function startDragSkid(e) {
-            if (!isDragMode) return;
-            e.stopPropagation();
-            const el = e.currentTarget;
-            const code = el.dataset.skidCode;
-            const skid = coilSlots.find(s => s.code === code);
-            if (!skid) return;
-            const origX = (skid.xMm / MM_PER_METER) * PX_PER_METER;
-            const origY = (skid.block - 1) * 180 + (skid.yLocalMm / MM_PER_METER) * PX_PER_METER;
-            activeSkidDrag = { el, skid, startX: e.clientX, startY: e.clientY, origX, origY };
-            window.addEventListener('mousemove', onDragSkid);
-            window.addEventListener('mouseup', stopDragSkid);
-        }
-        function onDragSkid(e) {
-            if (!activeSkidDrag) return;
-            const newX = Math.max(0, Math.min(3359, activeSkidDrag.origX + (e.clientX - activeSkidDrag.startX)));
-            const newY = Math.max(0, Math.min(539, activeSkidDrag.origY + (e.clientY - activeSkidDrag.startY)));
-            activeSkidDrag.el.style.left = `${newX}px`;
-            activeSkidDrag.el.style.top = `${newY}px`;
-            activeSkidDrag.skid.xMm = Math.round((newX / PX_PER_METER) * MM_PER_METER);
-            const block = Math.min(3, Math.floor(newY / 180) + 1);
-            activeSkidDrag.skid.block = block;
-            activeSkidDrag.skid.yLocalMm = Math.round(((newY - (block - 1) * 180) / PX_PER_METER) * MM_PER_METER);
-        }
-       function stopDragSkid() {
+    if (!isDragMode) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    const el = e.currentTarget;
+    const code = el.dataset.skidCode;
+    const skid = coilSlots.find(s => s.code === code);
+    if (!skid) return;
+
+    const origX = (skid.xMm / MM_PER_METER) * PX_PER_METER;
+    const origY = (skid.block - 1) * 180 + (skid.yLocalMm / MM_PER_METER) * PX_PER_METER;
+
+    activeSkidDrag = {
+        el,
+        skid,
+        startX: e.clientX,
+        startY: e.clientY,
+        origX,
+        origY
+    };
+
+    el.style.zIndex = '40';
+    window.addEventListener('mousemove', onDragSkid);
+    window.addEventListener('mouseup', stopDragSkid);
+}
+
+function onDragSkid(e) {
+    if (!activeSkidDrag) return;
+    e.preventDefault();
+
+    const newX = Math.max(0, Math.min(3359, activeSkidDrag.origX + (e.clientX - activeSkidDrag.startX)));
+    const newY = Math.max(0, Math.min(539, activeSkidDrag.origY + (e.clientY - activeSkidDrag.startY)));
+
+    activeSkidDrag.el.style.left = `${newX}px`;
+    activeSkidDrag.el.style.top = `${newY}px`;
+
+    activeSkidDrag.skid.xMm = Math.round((newX / PX_PER_METER) * MM_PER_METER);
+    const block = Math.min(3, Math.max(1, Math.floor(newY / 180) + 1));
+    activeSkidDrag.skid.block = block;
+    activeSkidDrag.skid.yLocalMm = Math.round(((newY - (block - 1) * 180) / PX_PER_METER) * MM_PER_METER);
+}
+
+function stopDragSkid() {
     if (activeSkidDrag) {
         const movedCode = activeSkidDrag.skid.code;
         const mx = activeSkidDrag.skid.xMm;
         const my = activeSkidDrag.skid.yLocalMm;
+        activeSkidDrag.el.style.zIndex = '';
         persistAll();
         showToast(`ย้ายสกิด ${movedCode} สำเร็จ -> X:${mx} mm, Y:${my} mm`);
     }
