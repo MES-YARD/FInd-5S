@@ -1939,12 +1939,76 @@ function stopDragSkid(e) {
             t.classList.remove('hidden'); t.classList.add('flex');
             setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2800);
         }
+function initToolPaletteDragDrop() {
+    const surface = document.getElementById('roof-interactive-surface');
+    const tools = document.querySelectorAll('.palette-tool');
+    if (!surface || !tools.length) return;
 
+    tools.forEach(tool => {
+        tool.addEventListener('dragstart', e => {
+            if (!isDragMode) return;
+            e.dataTransfer.setData('text/plain', tool.dataset.toolType);
+            e.dataTransfer.effectAllowed = 'copy';
+        });
+    });
+
+    surface.addEventListener('dragover', e => {
+        if (!isDragMode) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'copy';
+    });
+
+    surface.addEventListener('drop', e => {
+        if (!isDragMode) return;
+        e.preventDefault();
+        const type = e.dataTransfer.getData('text/plain');
+        if (!type) return;
+
+        const r = surface.getBoundingClientRect();
+        const xPx = Math.max(0, Math.round(e.clientX - r.left));
+        const yPx = Math.max(0, Math.round(e.clientY - r.top));
+
+        const defaults = {
+            buggy: { name: 'Buggy Car ใหม่', shape: 'rect', color: '#fecaca', w: 30, h: 90 },
+            machine: { name: 'เครื่องจักร/ห้องใหม่', shape: 'rounded', color: '#c7d2fe', w: 70, h: 40 },
+            label: { name: 'ป้ายโซน/ถนน', shape: 'rounded', color: '#15803d', w: 120, h: 24 },
+            extinguisher: { name: 'FE-New', shape: 'circle', color: '#e11d48', w: 24, h: 24 },
+            hose: { name: 'FH-New', shape: 'rect', color: '#b91c1c', w: 26, h: 24 },
+            exit: { name: 'EXIT', shape: 'rounded', color: '#059669', w: 38, h: 20 },
+            gate: { name: 'GATE', shape: 'rect', color: '#334155', w: 48, h: 22 }
+        };
+        const d = defaults[type] || defaults.label;
+
+        mapObjects.push({
+            id: `OBJ_${Date.now()}`,
+            type,
+            name: d.name,
+            shape: d.shape,
+            color: d.color,
+            xPx,
+            yPx,
+            w: d.w,
+            h: d.h,
+            visible: true
+        });
+        persistAll();
+        renderMapObjects();
+        if (typeof renderAdminObjectsTable === 'function') renderAdminObjectsTable();
+        showToast(`วาง "${d.name}" ลงบนผังแล้ว`);
+    });
+}
         window.addEventListener('DOMContentLoaded', () => {
             if (window.lucide) window.lucide.createIcons();
             initMasterData();
             renderBlueprint();
             initSurfaceEvents();
+            window.addEventListener('DOMContentLoaded', () => {
+    if (window.lucide) window.lucide.createIcons();
+    initMasterData();
+    renderBlueprint();
+    initSurfaceEvents();
+    initToolPaletteDragDrop();
+});
         });
     </script>
 </body>
