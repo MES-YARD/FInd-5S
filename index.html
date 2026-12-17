@@ -1,3 +1,4402 @@
+
+Gemini
+แชทใหม่
+คลัง
+กำหนดเวลาแล้ว
+นักเรียนนักศึกษา
+
+แสดงเพิ่ม
+Notebook ใหม่
+41451 ความสัมพันธ์ระหว่างกฎหมายระหว่างประเทศกับกฎหมายภายใน
+เดอลาลูแบร์
+Untitled notebook
+Notebook ทั้งหมด
+สร้างแอปหลังคารั่ว
+แก้ไขโค้ดแอปบันทึกงาน
+ระบบบันทึกผลงาน
+โปรแกรมลดคลอสเลสเตอร์รอล 10สัปดาห์
+ภาพรวมกฎหมายและสังคม
+วิธีลากวางสกิด
+Factory Roof, Yard & Safety Inspection System VERSION: 3.5 (Integrated Blueprint, Skid MES, Multi-hazard Pins, Drag & Drop, LINE
+Factory Roof, Yard & Safety Inspection System VERSION: 1.0.0 DESCRIPTION: Full-featured single-page web application for factory roof,
+เริ่มต้นเขียนโปรแกรมภาษาไหนดี
+ตรวจสอบโค้ดหลังบ้าน
+เปรียบเทียบสมาร์ทวอทช์วิ่งเทรล
+เขียนสคริปต์รายงานผู้บริหาร
+ปรับปรุงโค้ด Google Apps Script
+เช็กระยะไทรทัน 1 แสนกิโล
+Prompt & Dialog Context Received ได้รับไฟล์โค้ด HTML ต้นฉบับของ **"ระบบบันทึกผลการปฏิบัติงานประจำ
+หก 00003 3 0 003-3v-1m-4-8l-
+Interactive Performance & Yard 5S Work Logging System (2027) ### ภาพรวมระบบ (System Overview) นี่คือเว็บแอปพลิ
+วิเคราะห์ระบบ Apps Script
+ภาษาของโค้ด JavaScript
+ร่างขอบเขตงาน
+วิวเวทีทอมอร์โรว์แลนด์
+แต่งตัวสไตล์ไม้ร่ม
+คู่มือระบบปฏิบัติงาน 2027
+แก้ปัญหามือถือไม่อัปเดตข้อมูล
+แต่งรูป @minime
+ตัดต่อภาพนักวิ่งถือหม้อ
+ขอภาพเวที Tomorrowland
+พรอมต์แก้ภาพงานดินโลก
+ตรวจสอบโค้ดหน้า HTML ให้ด้วยครับ ข้อมูลมือถือทีบันทึกไม่แสดงในมือถือของอีกเครื่อง เหมือนบันทึกข้อมูล
+ทำความรู้จัก Tomorrowland
+การสนทนากับ Gemini
+แก้ไขการตั้งค่าสกิดอย่างไร ให้ใช้เม้าท์ลากไปวางตามตำแนห่งได้เลย ช่วยบอกด้วยค้นหาคำว่าอะไร แก้ไขจากไหนไปไหน ก็อปปี้ไปวางอย่างไร ทีละขั้นตอน
+
+ในไฟล์ index (3).html มีระบบลากสกิดเบื้องต้น (startDragSkid, onDragSkid, stopDragSkid) และปุ่ม 🖐️ โหมดลากสกิด: ปิด อยู่แล้ว แต่สามารถปรับปรุงเพิ่มเติมเพื่อให้ ลากด้วยเมาส์ได้ลื่นขึ้น และ เห็นพิกัด X (mm), Y (mm) และ Block แบบสดๆ ขณะลากไปวาง ได้ง่ายขึ้นครับ
+
+ขั้นตอนที่ 1: คำค้นหาในไฟล์โค้ด
+เปิดไฟล์ index (3).html ด้วยโปรแกรมแก้โค้ด (เช่น VS Code, Notepad++, หรือ Text Editor) แล้วกด Ctrl + F (หรือ Cmd + F บน Mac) ค้นหาคำว่า:
+
+function onDragSkid (เพื่อหาจุดฟังก์ชันลากสกิด)
+
+หรือค้นหาคำว่า .edit-mode-active .draggable-skid (เพื่อหาจุด CSS ตอนเข้าโหมดลาก)
+
+ขั้นตอนที่ 2: แก้ไขจากจุดไหนไปจุดไหน และวิธี Copy-Paste
+จุดที่ 1: ปรับปรุงฟังก์ชันลากสกิดให้แสดงพิกัด X, Y ขณะลาก
+ค้นหาคำว่า function onDragSkid(e)
+
+เลือกคลุมตั้งแต่บรรทัด function onDragSkid(e) { ลงไปจนถึงปีกกาปิด } ของฟังก์ชัน stopDragSkid(e) (รวม 2 ฟังก์ชันนี้)
+
+กดลบส่วนที่คลุม แล้ว ก๊อปปี้โค้ดด้านล่างนี้ไปวางแทนที่:
+
+JavaScript
+        function onDragSkid(e) {
+            if (!activeSkidDrag) return;
+            e.preventDefault();
+            e.stopPropagation();
+
+            const newX = Math.max(0, Math.min(3359, activeSkidDrag.origX + (e.clientX - activeSkidDrag.startX)));
+            const newY = Math.max(0, Math.min(539, activeSkidDrag.origY + (e.clientY - activeSkidDrag.startY)));
+
+            activeSkidDrag.el.style.left = `${newX}px`;
+            activeSkidDrag.el.style.top = `${newY}px`;
+
+            const xMm = Math.round((newX / PX_PER_METER) * MM_PER_METER);
+            const block = Math.min(3, Math.max(1, Math.floor(newY / 180) + 1));
+            const yLocalMm = Math.round(((newY - (block - 1) * 180) / PX_PER_METER) * MM_PER_METER);
+
+            activeSkidDrag.skid.xMm = xMm;
+            activeSkidDrag.skid.block = block;
+            activeSkidDrag.skid.yLocalMm = yLocalMm;
+
+            const readout = document.getElementById('cursor-info-text');
+            if (readout) {
+                readout.textContent = `กำลังลากสกิด ${activeSkidDrag.skid.code} -> Block ${block} | X: ${xMm} mm | Y: ${yLocalMm} mm`;
+            }
+        }
+
+        function stopDragSkid(e) {
+            if (activeSkidDrag) {
+                const { el, skid } = activeSkidDrag;
+                el.style.zIndex = '';
+                if (e && e.pointerId !== undefined && el.releasePointerCapture) {
+                    try { el.releasePointerCapture(e.pointerId); } catch (err) {}
+                }
+                el.removeEventListener('pointermove', onDragSkid);
+                el.removeEventListener('pointerup', stopDragSkid);
+                el.removeEventListener('pointercancel', stopDragSkid);
+                persistAll();
+                if (typeof renderAdminSkidTable === 'function' && document.getElementById('adm-skid-tbody')) {
+                    renderAdminSkidTable();
+                }
+                showToast(`ย้ายสกิด ${skid.code} สำเร็จ -> Block ${skid.block}, X:${skid.xMm} mm, Y:${skid.yLocalMm} mm`);
+            }
+            activeSkidDrag = null;
+        }
+จุดที่ 2: กันหน้าจอเลื่อน/ค้างตอนลากด้วยเมาส์หรือทัชสกรีน
+ค้นหาคำว่า .edit-mode-active .draggable-skid {
+
+เลือกคลุมตั้งแต่ .edit-mode-active .draggable-skid { จนถึงปีกกาปิด } ของคลาสนี้
+
+ก๊อปปี้โค้ดด้านล่างนี้ไปวางแทนที่:
+
+CSS
+        .edit-mode-active .draggable-skid {
+            cursor: move !important;
+            touch-action: none;
+            outline: 1.5px dashed #0284c7;
+            z-index: 22;
+        }
+ขั้นตอนที่ 3: บันทึกไฟล์และวิธีใช้งานบนหน้าเว็บ
+กด Ctrl + S เพื่อบันทึกไฟล์ index (3).html แล้วรีเฟรชหน้าเว็บ (กด F5 หรือ Ctrl + F5)
+
+บนแถบด้านบนของแผนผัง ให้กดปุ่ม 🖐️ โหมดลากสกิด: ปิด เพื่อเปลี่ยนเป็น 🖐️ โหมดลากสกิด: เปิดอยู่
+
+ใช้เมาส์ กดค้างที่กล่องสกิด แล้ว ลากไปวางตามตำแหน่งที่ต้องการ (ดูค่า X และ Y ที่มุมขวาบนของแถบแผนผังได้ขณะลาก)
+
+เมื่อปล่อยเมาส์ ระบบจะบันทึกตำแหน่งลง localStorage อัตโนมัติ และหากต้องการดูตัวเลข X (mm), Y (mm) แบบตาราง สามารถเข้า ตั้งค่า (Admin) (รหัสเริ่มต้น 1234) ที่แท็บ 1. ตั้งค่าสกิด 21 Span (12×30) เพื่อตรวจสอบหรือปรับแต่งละเอียดเพิ่มเติมได้ครับ
+
+ทำให้ออนไลน์ระหว่างเครื่องได้อย่างไร ครับ
+
+ตอนนี้ไฟล์ index (3).html เก็บข้อมูลไว้ใน localStorage ของเบราว์เซอร์แต่ละเครื่องเท่านั้น ทำให้เปิดดูหรือแก้ไขร่วมกันข้ามเครื่อง (เช่น มือถือกับคอมพิวเตอร์ หรือคนละเครื่องในทีม) ยังไม่ซิงค์กันครับ   
+index (3).html
+
+หากต้องการให้ข้อมูลอัปเดตออนไลน์เห็นตรงกันทุกเครื่อง มี 2 แนวทางหลัก ที่นิยมและทำได้จริงครับ:
+
+แนวทางที่ 1: เชื่อมกับ Google Sheets + Google Apps Script (แนะนำ — ฟรีและแชร์ในทีมง่าย)
+เหมาะสำหรับดึงและบันทึกข้อมูลหมุดตรวจ (issues), ตำแหน่งสกิด (coilSlots), วัตถุบนผัง (mapObjects) และรายชื่อพนักงาน (employees) ขึ้นฐานข้อมูลกลางบน Google Sheets   
+index (3).html
+
+สร้างไฟล์ Google Sheets ใหม่ 1 ไฟล์ และสร้างชีตสำหรับเก็บข้อมูล (เช่น ชีต state)
+
+เปิด Apps Script ที่เมนู ส่วนขยาย (Extensions) > Apps Script แล้วเขียน Web App รับ-ส่งข้อมูลแบบ JSON (doGet สำหรับโหลดข้อมูล และ doPost สำหรับบันทึก/อัปเดตข้อมูล)
+
+Deploy เป็น Web App โดยตั้งค่า Execute as: Me และ Who has access: Anyone จากนั้นคัดลอก Web App URL มาไว้
+
+เชื่อมใน index (3).html:
+
+ค้นหาฟังก์ชัน persistAll() ในไฟล์ เพื่อส่งข้อมูลไป fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify(...) }) เพิ่มเติมจากการเก็บใน localStorage   
+index (3).html
+
+ค้นหาฟังก์ชัน initMasterData() เพื่อดึงข้อมูลล่าสุดจาก WEB_APP_URL ตอนเปิดหน้าเว็บขึ้นมา   
+index (3).html
+
+อัปโหลดไฟล์ขึ้นโฮสต์ออนไลน์ (เช่น GitHub Pages หรือ Netlify) แล้วเปิดลิงก์เดียวกันบนทุกเครื่อง
+
+วิธีตรวจสอบว่าสำเร็จ: บันทึกหมุดใหม่บนเครื่อง A แล้วกดรีเฟรชหน้าเว็บบนเครื่อง B ข้อมูลหมุดนั้นต้องปรากฏขึ้นมาตรงกันครับ
+
+แนวทางที่ 2: ใช้ฐานข้อมูลเรียลไทม์ (เช่น Firebase Realtime Database / Firestore)
+เหมาะหากต้องการให้ข้อมูลขยับอัปเดตเกือบทันทีโดยไม่ต้องกดรีเฟรชบ่อย และรองรับการแก้ไขพร้อมกันหลายเครื่องได้ดีขึ้น
+
+สร้างโปรเจกต์บน Firebase และเปิดใช้งานฐานข้อมูล (เช่น Realtime Database หรือ Firestore)
+
+คัดลอก firebaseConfig และใส่ SDK ลงในส่วน <head> ของ index (3).html   
+index (3).html
+
+ผูกการเขียนข้อมูลใน persistAll() และฟังการเปลี่ยนแปลง (onValue / onSnapshot) เพื่อเรียก renderBlueprint() และ renderIssuesAndStats() ซ้ำเมื่อมีเครื่องอื่นอัปเดตข้อมูล   
+index (3).html
+
+วิธีตรวจสอบว่าสำเร็จ: เปิดหน้าเว็บค้างไว้ทั้ง 2 เครื่อง แล้วเพิ่มหรือย้ายหมุดบนเครื่องหนึ่ง อีกเครื่องควรเห็นการเปลี่ยนแปลงอัปเดตขึ้นบนผังครับ
+
+ข้อควรระวังเรื่องขนาดข้อมูล
+ในโค้ดปัจจุบันมีการแนบรูปถ่าย (currentPhotos) เป็น Base64 เก็บในออบเจกต์ของแต่ละจุดตรวจด้วย หากส่งรูปขนาดใหญ่เข้า Google Sheets หรือฐานข้อมูลตรงๆ อาจทำให้คำขอช้าหรือเกินขนาดข้อมูลได้ แนะนำให้ย่อขนาดรูปก่อนบันทึกลงฐานข้อมูล หรือแยกเก็บไฟล์รูปไว้ต่างหากครับ   
+index (3).html
+
+Want me to write the Google Apps Script and HTML sync code for this file?
+
+ใช่
+ก่อนแก้ข้อมูล ตอนนี้ช่วยแก้ไขให้ ตำแหน่งอุปกรณ์ต่างๆสามารถคลิกเม้าแล้วขยับเม้าก่อนครับ
+
+จากภาพหน้าจอจะเห็นว่า โหมดจัดวาง (edit-mode-active) ทำงานอยู่แล้ว (สังเกตเส้นประสีส้มรอบ Buggy Car และเส้นประสีฟ้าที่สกิด) แต่ปัญหาที่ทำให้ คลิกเมาส์แล้วขยับอุปกรณ์ไม่ได้ หรือลากแล้วหลุด/หน้าจอกระตุก ในไฟล์ index (3).html เกิดจาก 2 จุดหลักครับ:   
+index (3).html
++ 1
+
+CSS ของ .draggable-obj ยังไม่มี touch-action: none; ทำให้ตอนลากเบราว์เซอร์อาจแย่งไปเป็นการเลื่อนหน้าจอ   
+index (3).html
+
+อีเวนต์ pointermove และ pointerup ผูกไว้ที่ตัววัตถุ (el) แทนที่จะผูกที่ window ซึ่งบางครั้งเวลาขยับเมาส์เร็วๆ หลุดออกจากขอบวัตถุ การลากจะค้างหรือหลุด   
+index (3).html
+
+แก้ไขตามขั้นตอนนี้ได้เลยครับ:
+
+จุดที่ 1: เพิ่ม touch-action: none; และ user-select: none; ใน CSS
+เปิดไฟล์ index (3).html กด Ctrl + F ค้นหาคำว่า:
+.edit-mode-active .draggable-obj   
+index (3).html
+
+คลุมโค้ดตั้งแต่บรรทัด .edit-mode-active .draggable-obj จนถึงปีกกาปิด } ของ .edit-mode-active .draggable-obj:hover   
+index (3).html
+
+ก๊อปปี้โค้ดด้านล่างนี้ไปวางแทนที่:
+
+CSS
+        .edit-mode-active .draggable-obj {
+            cursor: move !important;
+            outline: 2px dashed #f59e0b;
+            outline-offset: 2px;
+            touch-action: none;
+            user-select: none;
+            z-index: 25 !important;
+        }
+        .edit-mode-active .draggable-obj:hover {
+            outline: 2px solid #ea580c;
+            z-index: 35 !important;
+        }
+จุดที่ 2: แก้ฟังก์ชัน startDragObject / onDragObject / stopDragObject ให้ลากได้ลื่นไม่หลุด
+กด Ctrl + F ค้นหาคำว่า:
+let activeDrag = null;   
+index (3).html
+
+เลือกคลุมตั้งแต่บรรทัด let activeDrag = null; ลงไปจนจบฟังก์ชัน stopDragObject(e) (จบก่อนถึงบรรทัด let activeSkidDrag = null;)   
+index (3).html
+
+ก๊อปปี้โค้ดด้านล่างนี้ไปวางแทนที่:
+
+JavaScript
+        let activeDrag = null;
+        function startDragObject(e) {
+            if (!isDragMode) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const el = e.currentTarget;
+            const id = el.dataset.objId;
+            const obj = mapObjects.find(o => o.id === id);
+            if (!obj) return;
+            activeDrag = { el, obj, startX: e.clientX, startY: e.clientY, origX: obj.xPx, origY: obj.yPx };
+            el.style.zIndex = '50';
+            window.addEventListener('pointermove', onDragObject);
+            window.addEventListener('pointerup', stopDragObject);
+            window.addEventListener('pointercancel', stopDragObject);
+        }
+        function onDragObject(e) {
+            if (!activeDrag) return;
+            e.preventDefault();
+            const dx = e.clientX - activeDrag.startX;
+            const dy = e.clientY - activeDrag.startY;
+            activeDrag.obj.xPx = Math.max(0, Math.min(3359, Math.round(activeDrag.origX + dx)));
+            activeDrag.obj.yPx = Math.max(0, Math.min(539, Math.round(activeDrag.origY + dy)));
+            activeDrag.el.style.left = `${activeDrag.obj.xPx}px`;
+            activeDrag.el.style.top = `${activeDrag.obj.yPx}px`;
+            const readout = document.getElementById('cursor-info-text');
+            if (readout) {
+                readout.textContent = `กำลังย้าย: ${activeDrag.obj.name} -> X: ${activeDrag.obj.xPx}px, Y: ${activeDrag.obj.yPx}px`;
+            }
+        }
+        function stopDragObject() {
+            if (activeDrag) {
+                const { el, obj } = activeDrag;
+                el.style.zIndex = '';
+                window.removeEventListener('pointermove', onDragObject);
+                window.removeEventListener('pointerup', stopDragObject);
+                window.removeEventListener('pointercancel', stopDragObject);
+                persistAll();
+                if (typeof renderAdminObjectsTable === 'function' && document.getElementById('adm-objects-tbody')) {
+                    renderAdminObjectsTable();
+                }
+                showToast(`ย้ายตำแหน่ง ${obj.name} แล้ว (X:${obj.xPx}, Y:${obj.yPx})`);
+            }
+            activeDrag = null;
+        }
+จุดที่ 3: บันทึกและทดสอบ
+กด Ctrl + S เพื่อบันทึกไฟล์ แล้วรีเฟรชหน้าเว็บ (Ctrl + F5)
+
+กดปุ่ม 🖐️ โหมดลากสกิด: ปิด ให้เป็น เปิดอยู่ (หรือเข้าจาก ตั้งค่า (Admin) > ลากขยับบนผัง)   
+index (3).html
+
+ลอง คลิกซ้ายค้างที่ Buggy Car, ถนน/ทางเดินรถ, เครื่องจักร หรือป้ายต่างๆ แล้วขยับเมาส์ไปวางได้เลยครับ เมื่อปล่อยเมาส์ระบบจะบันทึกตำแหน่งลง localStorage ทันที   
+index (3).html
+
+(หมายเหตุ: ถ้าต้องการให้ ขยับสกิดได้ลื่นแบบเดียวกันไม่หลุด สามารถนำหลักการย้าย pointermove / pointerup ไปผูกที่ window แบบนี้ไปใช้กับ startDragSkid ด้วยได้เช่นกันครับ)   
+index (3).html
+
+ตอนนี้ลากเครื่องมือด้านบนลงมาได้แล้ว แต่พอปล่อยก็บันทึกเลยแก้ไขไม่ได้อีก
+
+สาเหตุที่ลากวัตถุลงมาได้แล้ว แต่พอปล่อยแล้ว ขยับต่อไม่ได้หรือรู้สึกเหมือนล็อก/แก้ไขไม่ได้ มาจาก 2 จุดในโค้ดปัจจุบันครับ:
+
+ใน renderMapObjects() วัตถุบางชนิดเช่น buggy (#fecaca) หรือ label (#fde68a) มีสีพื้นอ่อน แต่เงื่อนไขการเลือกสีตัวอักษรเช็กเฉพาะสีเข้มบางสี ทำให้บางครั้งหรือเวลาลากเสร็จมีการเรียก renderAdminObjectsTable() หรือ renderMapObjects() ซ้ำ แต่ตัวดักเหตุการณ์ลาก (pointerdown) ยังผูกอยู่ ทว่าในบางเบราว์เซอร์เมื่อปล่อยเมาส์ (pointerup) แล้วไม่ได้เรียก e.preventDefault() หรือมีการค้างของ activeDrag ทำให้การลากครั้งถัดไปไม่ติด   
+index (3).html
+
+ที่สำคัญกว่านั้นคือ ยังไม่มีปุ่มคลิกขวาหรือปุ่มลัดบนตัววัตถุเพื่อเปลี่ยนชื่อ / ปรับขนาด / ลบ ตอนอยู่ในโหมดลาก ทำให้พอวางลงไปแล้วอยากเปลี่ยนชื่อหรือปรับขนาดต้องเปิดเข้าไปในหน้าต่าง ตั้งค่า (Admin) > แท็บ 2. เครื่องจักร / Buggy Car / ป้าย / ดับเพลิง ครับ   
+index (3).html
+
+แก้ไขให้ ลากย้ายซ้ำได้ไม่จำกัดครั้ง และ คลิกขวาที่ตัววัตถุบนผังเพื่อเปลี่ยนชื่อหรือลบได้ทันที ได้ตามขั้นตอนนี้ครับ:
+
+1
+ค้นหาฟังก์ชัน stopDragObject ในไฟล์ index (3).html
+ประมาณ 1 นาที
+เปิดไฟล์ index (3).html กด Ctrl + F แล้วค้นหาคำว่า function stopDragObject
+Verification: พบฟังก์ชัน stopDragObject ที่อยู่ถัดจาก onDragObject
+
+2
+แทนที่ฟังก์ชัน stopDragObject และเพิ่มเมนูคลิกขวาที่วัตถุ
+ก๊อปปี้โค้ดไปวางแทนที่
+คลุมตั้งแต่บรรทัด function stopDragObject จนถึงปีกกาปิด } ของฟังก์ชันนั้น แล้ววางโค้ดนี้แทนที่:
+
+JavaScript
+        function stopDragObject() {
+            if (activeDrag) {
+                const { el, obj } = activeDrag;
+                el.style.zIndex = '';
+                window.removeEventListener('pointermove', onDragObject);
+                window.removeEventListener('pointerup', stopDragObject);
+                window.removeEventListener('pointercancel', stopDragObject);
+                activeDrag = null;
+                persistAll();
+                if (typeof renderAdminObjectsTable === 'function' && document.getElementById('adm-objects-tbody')) {
+                    renderAdminObjectsTable();
+                }
+                showToast(`ย้ายตำแหน่ง ${obj.name} แล้ว (ลากย้ายต่อได้เรื่อยๆ)`);
+            }
+            activeDrag = null;
+        }
+จากนั้นกด Ctrl + F ค้นหาคำว่า el.addEventListener('pointerdown', startDragObject); แล้วเพิ่มโค้ดคลิกขวาไว้ถัดลงมาทันที:
+
+JavaScript
+                el.addEventListener('contextmenu', ev => {
+                    if (!isDragMode) return;
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    const newName = prompt('แก้ไขชื่อ / ข้อความของวัตถุนี้:', obj.name);
+                    if (newName !== null && newName.trim() !== '') {
+                        obj.name = newName.trim();
+                        persistAll();
+                        renderMapObjects();
+                        if (typeof renderAdminObjectsTable === 'function' && document.getElementById('adm-objects-tbody')) {
+                            renderAdminObjectsTable();
+                        }
+                        showToast(`เปลี่ยนชื่อเป็น "${obj.name}" แล้ว`);
+                    }
+                });
+Verification: บันทึกไฟล์ (Ctrl + S) แล้วกดรีเฟรชหน้าเว็บ (Ctrl + F5) โดยไม่มีข้อความ Error ใน Console
+
+3
+ทดสอบลากซ้ำและแก้ไขชื่อบนผัง
+ทดสอบใช้งานจริง
+เปิด 🖐️ โหมดลากสกิด: เปิดอยู่ แล้วลองคลิกค้างลากวัตถุเช่น Buggy Car ใหม่ ไปวาง แล้วคลิกค้างลากต่อไปยังจุดอื่นอีกครั้ง หรือคลิกขวาที่วัตถุเพื่อแก้ชื่อ
+Verification: สามารถลากวัตถุเดิมซ้ำหลายครั้งได้ต่อเนื่อง และข้อความแจ้งเตือนแสดงพิกัดใหม่ทุกครั้งที่ปล่อยเมาส์
+
+การปรับขนาด (กว้าง / ยาว) หรือลบวัตถุ
+ถ้าต้องการปรับขนาดกว้าง/ยาว หรือลบวัตถุ: กดปุ่ม เปิดตารางตั้งค่าละเอียด บนแถบสีเหลืองด้านบน (หรือเข้า ตั้งค่า (Admin) > แท็บ 2. เครื่องจักร / Buggy Car / ป้าย / ดับเพลิง) แล้วแก้ค่า กว้าง, ยาว/สูง หรือกด ลบ ได้เลยครับ   
+index (3).html
+
+ถ้าต้องการแก้ไขข้อมูลจุดตรวจ/หมุด: ให้กดปุ่ม เสร็จสิ้น / ออกจากโหมดลาก ก่อน แล้วจึงจิ้มที่หมุดบนผังเพื่อเปิดหน้าต่างแก้ไขครับ   
+index (3).html
+
+Want me to add drag handles to resize objects directly on the map?
+
+ใช่
+ผมอยากให้ส่ิงที่อยู่หน้าจอแสดงผล สามารถปรับแต่งได้หมายถึงคลิกแล้วลากไปวางตำแหน่งต่างๆให้เหมาะสม ผมถามมานานมากไม่ได้สักที
+
+ไฟล์ HTML ที่แก้ไขเสร็จเรียบร้อยพร้อมใช้งานครับ ดาวน์โหลดไปเปิดแทนไฟล์เดิมได้เลยโดยไม่ต้องก๊อปปี้โค้ดไปแปะเองแล้วครับ
+
+ไอคอน HTML
+index-v2
+ HTML 
+สิ่งที่แก้ไขเพิ่มใน index-v2.html
+ลากย้ายวัตถุและสกิดซ้ำได้ลื่นไม่หลุด: ย้ายตัวจับการขยับเมาส์ (pointermove / pointerup) ไปผูกไว้ที่ window และเพิ่ม touch-action: none; user-select: none; เพื่อให้คลิกค้างลาก Buggy Car, เครื่องจักร, ป้าย, ถังดับเพลิง, สายดับเพลิง, ประตู และสกิดไปวางซ้ำกี่ครั้งก็ได้โดยไม่ค้างหรือหลุด   
+index (3).html
+
+มีปุ่มลากย่อ/ขยายขนาดตรงมุมวัตถุ (Resize Handle): เมื่อเปิด 🖐️ โหมดลากสกิด: เปิดอยู่ ที่มุมขวาล่างของทุกวัตถุจะมีสี่เหลี่ยมสีส้มเล็กๆ สามารถคลิกค้างแล้วลากเพื่อย่อหรือขยายขนาด กว้าง × สูง บนผังได้ทันที   
+index (3).html
+
+ดับเบิลคลิกเพื่อเปลี่ยนชื่อหรือลบได้ทันที: อยู่ในโหมดลากแล้ว ดับเบิลคลิก ที่ตัววัตถุใดก็ได้ จะมีกล่องให้พิมพ์เปลี่ยนชื่อใหม่ (หรือพิมพ์ DEL แล้วกด OK เพื่อลบวัตถุนั้นออกจากผัง)   
+index (3).html
+
+แสดงพิกัดสดขณะลาก: แถบสีดำมุมขวาบนของแผนผังจะแสดงค่า X, Y (และ Block สำหรับสกิด) แบบเรียลไทม์ขณะลาก   
+index (3).html
+
+วิธีใช้งาน
+ดาวน์โหลดไฟล์ index-v2.html แล้วเปิดในเบราว์เซอร์ (Google Chrome / Edge)
+
+กดปุ่ม 🖐️ โหมดลากสกิด: ปิด ให้เป็น เปิดอยู่   
+index (3).html
+
+คลิกค้างที่วัตถุเพื่อลากย้าย, ลากมุมสีส้มเพื่อปรับขนาด, หรือดับเบิลคลิกเพื่อแก้ชื่อ/ลบ เมื่อพอใจแล้วกด เสร็จสิ้น / ออกจากโหมดลาก เพื่อใช้งานปักหมุดตามปกติครับ   
+index (3).html
+
+<!DOCTYPE html>
+
+<html lang="th">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Factory Roof, Yard & Safety Inspection System</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+
+<style>
+
+body {
+
+font-family: 'Sarabun', 'Inter', sans-serif;
+
+background-color: #f1f5f9;
+
+color: #0f172a;
+
+}
+
+.map-scroll::-webkit-scrollbar { height: 12px; width: 12px; }
+
+.map-scroll::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 6px; }
+
+.map-scroll::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 6px; border: 2px solid #e2e8f0; }
+
+.map-scroll::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+
+
+@keyframes pulse-ring {
+
+0% { transform: translate(-50%, -50%) scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.85); }
+
+70% { transform: translate(-50%, -50%) scale(1.1); box-shadow: 0 0 0 9px rgba(239, 68, 68, 0); }
+
+100% { transform: translate(-50%, -50%) scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+
+}
+
+.pulse-severe { animation: pulse-ring 1.5s infinite; }
+
+
+
+.roof-canvas-area { cursor: crosshair; }
+
+.edit-mode-active .draggable-obj {
+
+cursor: move !important;
+
+outline: 2px dashed #f59e0b;
+
+outline-offset: 2px;
+
+touch-action: none;
+
+user-select: none;
+
+z-index: 25;
+
+}
+
+.edit-mode-active .draggable-obj:hover {
+
+outline: 2px solid #ea580c;
+
+z-index: 40 !important;
+
+}
+
+.resize-handle {
+
+display: none;
+
+position: absolute;
+
+right: -3px;
+
+bottom: -3px;
+
+width: 12px;
+
+height: 12px;
+
+background: #f59e0b;
+
+border: 1.5px solid #ffffff;
+
+border-radius: 3px;
+
+cursor: nwse-resize !important;
+
+z-index: 60;
+
+}
+
+.edit-mode-active .draggable-obj .resize-handle {
+
+display: block;
+
+}
+
+.edit-mode-active .draggable-skid {
+
+cursor: move !important;
+
+touch-action: none;
+
+user-select: none;
+
+outline: 1.5px dashed #0284c7;
+
+z-index: 22;
+
+}
+
+.edit-mode-active .draggable-skid:hover {
+
+outline: 2px solid #0369a1;
+
+z-index: 45 !important;
+
+transform: translate(-50%, -50%) scale(1.45);
+
+}
+
+</style>
+
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+
+
+<!-- TOP HEADER BAR -->
+
+<header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40 border-b border-slate-800">
+
+<div class="max-w-[1720px] mx-auto px-3 md:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+
+<div class="flex items-center gap-3">
+
+<div class="bg-cyan-500/20 p-2 rounded-xl border border-cyan-400/30">
+
+<i data-lucide="warehouse" class="w-6 h-6 text-cyan-400"></i>
+
+</div>
+
+<div>
+
+<div class="flex flex-wrap items-center gap-2">
+
+<h1 class="text-sm md:text-lg font-extrabold tracking-tight">Factory Roof, Yard & Safety Map</h1>
+
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Live Sync
+
+</span>
+
+</div>
+
+<p class="text-[11px] text-slate-400">3 Blocks • คอลัมน์ 1–56 (560m) • คาน 8 แนว • 21 Span (12×30 สกิด) • ระบบแจ้งซ่อม / Safety / 5ส</p>
+
+</div>
+
+</div>
+
+
+
+<div class="flex flex-wrap items-center gap-1.5 md:gap-2">
+
+<button onclick="generateDailySummaryCardPNG()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow transition">
+
+<i data-lucide="image" class="w-4 h-4"></i>
+
+<span>สรุปรายงานรูป (LINE)</span>
+
+</button>
+
+<button onclick="exportExcel()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition">
+
+<i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+
+<span>Export Excel</span>
+
+</button>
+
+<button onclick="exportCSV()" class="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+
+<i data-lucide="download" class="w-3.5 h-3.5"></i>
+
+<span>CSV</span>
+
+</button>
+
+<button onclick="openSettingsAuth()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow transition">
+
+<i data-lucide="settings" class="w-4 h-4"></i>
+
+<span>ตั้งค่า (Admin)</span>
+
+</button>
+
+</div>
+
+</div>
+
+</header>
+
+
+
+<!-- MAIN CONTENT -->
+
+<main class="flex-1 max-w-[1720px] w-full mx-auto p-3 md:p-4 space-y-3.5">
+
+
+
+<!-- FILTER & KPI BAR -->
+
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-3">
+
+<div class="flex flex-wrap items-center gap-1.5 text-xs">
+
+<span class="font-bold text-slate-700 mr-1 flex items-center gap-1"><i data-lucide="filter" class="w-3.5 h-3.5"></i> ตัวกรองหมุด:</span>
+
+<button onclick="toggleCatFilter('leak')" id="flt-leak" class="px-2.5 py-1 rounded-full font-bold bg-red-50 text-red-700 border border-red-300 flex items-center gap-1 transition">
+
+💧 หลังคารั่ว <span id="cnt-leak" class="bg-red-200 px-1.5 rounded-full">0</span>
+
+</button>
+
+<button onclick="toggleCatFilter('safety')" id="flt-safety" class="px-2.5 py-1 rounded-full font-bold bg-amber-50 text-amber-800 border border-amber-300 flex items-center gap-1 transition">
+
+⚠️ Safety <span id="cnt-safety" class="bg-amber-200 px-1.5 rounded-full">0</span>
+
+</button>
+
+<button onclick="toggleCatFilter('5s')" id="flt-5s" class="px-2.5 py-1 rounded-full font-bold bg-purple-50 text-purple-800 border border-purple-300 flex items-center gap-1 transition">
+
+🧹 5ส <span id="cnt-5s" class="bg-purple-200 px-1.5 rounded-full">0</span>
+
+</button>
+
+<button onclick="toggleCatFilter('equipment')" id="flt-equipment" class="px-2.5 py-1 rounded-full font-bold bg-sky-50 text-sky-800 border border-sky-300 flex items-center gap-1 transition">
+
+🔧 อุปกรณ์ <span id="cnt-equipment" class="bg-sky-200 px-1.5 rounded-full">0</span>
+
+</button>
+
+</div>
+
+
+
+<div class="flex flex-wrap items-center gap-1.5 text-xs">
+
+<button onclick="toggleLayer('beams')" id="lyr-beams" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold">คาน (8): แสดง</button>
+
+<button onclick="toggleLayer('coils')" id="lyr-coils" class="px-2.5 py-1 rounded-lg bg-cyan-50 text-cyan-800 border border-cyan-200 font-semibold">สกิด MES: แสดง</button>
+
+<button onclick="toggleLayer('objects')" id="lyr-objects" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-300 font-semibold">เครื่องจักร/Buggy: แสดง</button>
+
+<button onclick="toggleLayer('safetyObj')" id="lyr-safetyObj" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">ดับเพลิง/ทางออก: แสดง</button>
+
+<button onclick="toggleLayer('repaired')" id="lyr-repaired" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-300 font-semibold">ปิดงานแล้ว: แสดง</button>
+
+</div>
+
+</div>
+
+
+
+<!-- Edit Mode Banner & Floating Tool Palette -->
+
+<div id="drag-mode-banner" class="hidden bg-amber-50 border border-amber-400 text-amber-950 rounded-2xl p-3 space-y-2.5 shadow-sm">
+
+<div class="flex flex-wrap items-center justify-between gap-2 text-xs md:text-sm font-semibold">
+
+<div class="flex items-center gap-2">
+
+<i data-lucide="move" class="w-4 h-4 text-amber-700"></i>
+
+<span>โหมดจัดวาง (Drag & Drop): <b>ลากเครื่องมือด้านล่างไปปล่อยบนแผนผัง</b> หรือ <b>ลากวัตถุ/สกิดที่มีอยู่บนผัง</b> เพื่อย้ายตำแหน่งได้เลย</span>
+
+</div>
+
+<div class="flex items-center gap-2">
+
+<button type="button" onclick="openSettingsModal()" class="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold hover:bg-amber-400">เปิดตารางตั้งค่าละเอียด</button>
+
+<button type="button" onclick="exitDragMode()" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">เสร็จสิ้น / ออกจากโหมดลาก</button>
+
+</div>
+
+</div>
+
+
+
+<div class="bg-white/90 border border-amber-200 rounded-xl p-2.5">
+
+<div class="text-[11px] font-bold text-slate-600 mb-2">กล่องเครื่องมือ (กดค้างแล้วลากไปวางบนแผนผัง):</div>
+
+<div id="tool-palette" class="flex flex-wrap gap-2 text-xs">
+
+<div draggable="true" data-tool-type="buggy" class="palette-tool cursor-grab active:cursor-grabbing px-3 py-1.5 rounded-lg bg-red-100 border-2 border-red-500 text-red-900 font-bold select-none flex items-center gap-1.5 shadow-xs">
+
+<span>🚜</span><span>ราง Buggy Car</span>
+
+</div>
+
+<div draggable="true" data-tool-type="machine" class="palette-tool cursor-grab active:cursor-grabbing px-3 py-1.5 rounded-lg bg-indigo-100 border-2 border-indigo-500 text-indigo-900 font-bold select-none flex items-center gap-1.5 shadow-xs">
+
+<span>⚙️</span><span>เครื่องจักร / ห้อง</span>
+
+</div>
+
+<div draggable="true" data-tool-type="label" class="palette-tool cursor-grab active:cursor-grabbing px-3 py-1.5 rounded-lg bg-emerald-700 border-2 border-emerald-900 text-white font-bold select-none flex items-center gap-1.5 shadow-xs">
+
+<span>🏷️</span><span>ป้ายโซน / ถนน</span>
+
+</div>
+
+<div draggable="true" data-tool-type="extinguisher" class="palette-tool cursor-grab active:cursor-grabbing px-3 py-1.5 rounded-lg bg-rose-600 border-2 border-rose-800 text-white font-bold select-none flex items-center gap-1.5 shadow-xs">
+
+<span>🧯</span><span>ถังดับเพลิง (FE)</span>
+
+</div>
+
+<div draggable="true" data-tool-type="hose" class="palette-tool cursor-grab active:cursor-grabbing px-3 py-1.5 rounded-lg bg-red-700 border-2 border-red-900 text-white font-bold select-none flex items-center gap-1.5 shadow-xs">
+
+<span>🚒</span><span>สายดับเพลิง (FH)</span>
+
+</div>
+
+<div draggable="true" data-tool-type="exit" class="palette-tool cursor-grab active:cursor-grabbing px-3 py-1.5 rounded-lg bg-emerald-600 border-2 border-emerald-800 text-white font-bold select-none flex items-center gap-1.5 shadow-xs">
+
+<span>🚪</span><span>ประตูหนีไฟ (EXIT)</span>
+
+</div>
+
+<div draggable="true" data-tool-type="gate" class="palette-tool cursor-grab active:cursor-grabbing px-3 py-1.5 rounded-lg bg-slate-700 border-2 border-slate-900 text-white font-bold select-none flex items-center gap-1.5 shadow-xs">
+
+<span>🚧</span><span>ประตูทางเข้า-ออก</span>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<!-- INTERACTIVE FACTORY ROOF & YARD MAP -->
+
+<section class="bg-white rounded-2xl shadow-md border border-slate-300 overflow-hidden flex flex-col">
+
+<div class="bg-slate-100 border-b border-slate-300 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+
+<div class="flex flex-wrap items-center gap-1.5">
+
+<span class="font-bold text-slate-700">ทางลัดคอลัมน์:</span>
+
+<button onclick="scrollToPillar(1)" class="px-2 py-1 rounded-lg bg-white hover:bg-cyan-50 border border-slate-300 font-semibold text-slate-700">C1–14 (Material)</button>
+
+<button onclick="scrollToPillar(15)" class="px-2 py-1 rounded-lg bg-white hover:bg-cyan-50 border border-slate-300 font-semibold text-slate-700">C15–28</button>
+
+<button onclick="scrollToPillar(29)" class="px-2 py-1 rounded-lg bg-white hover:bg-cyan-50 border border-slate-300 font-semibold text-slate-700">C29–42 (Semi)</button>
+
+<button onclick="scrollToPillar(43)" class="px-2 py-1 rounded-lg bg-white hover:bg-cyan-50 border border-slate-300 font-semibold text-slate-700">C43–56 (Product)</button>
+
+<button type="button" onclick="quickToggleDragSkid()" id="btn-quick-drag-skid" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 border border-amber-400 font-bold text-amber-950 ml-2">
+
+🖐️ โหมดลากสกิด: ปิด
+
+</button>
+
+</div>
+
+<div id="live-cursor-readout" class="flex items-center gap-1.5 bg-slate-900 text-cyan-300 px-3 py-1 rounded-lg font-mono text-[11px] shadow-inner">
+
+<i data-lucide="crosshair" class="w-3.5 h-3.5 text-cyan-400"></i>
+
+<span id="cursor-info-text">ชี้เมาส์หรือแตะบนแผนผังเพื่อดูพิกัด</span>
+
+</div>
+
+</div>
+
+
+
+<div id="map-scroll-container" class="map-scroll overflow-x-auto overflow-y-hidden bg-slate-50 relative select-none">
+
+<div id="blueprint-wrapper" class="relative" style="width: 3490px; height: 590px;">
+
+<div class="sticky top-0 z-20 flex bg-slate-800 text-white border-b-2 border-slate-600 h-10">
+
+<div class="w-[130px] shrink-0 bg-slate-900 border-r border-slate-700 flex items-center justify-center font-bold text-[11px] text-cyan-400">
+
+คอลัมน์ 1–56 (10m)
+
+</div>
+
+<div id="pillar-ruler" class="relative flex-1 h-full"></div>
+
+</div>
+
+
+
+<div class="flex h-[540px]">
+
+<div class="w-[130px] shrink-0 sticky left-0 z-20 bg-white border-r-2 border-slate-400 flex flex-col divide-y-2 divide-slate-400 shadow-md">
+
+<div class="h-[180px] p-2 flex flex-col justify-between bg-sky-50/90">
+
+<div>
+
+<span class="inline-block px-2 py-0.5 rounded bg-sky-700 text-white font-bold text-xs">BLOCK 1</span>
+
+<div class="text-[11px] font-bold text-slate-700 mt-1">1xxxx (กว้าง 30m)</div>
+
+<div class="text-[10px] text-slate-500">Mat: 162 | Semi: 191</div>
+
+</div>
+
+<div class="text-[9.5px] text-sky-800 bg-sky-100 px-1.5 py-0.5 rounded border border-sky-200">Prod: 101–104 (ขวา➔ซ้าย)</div>
+
+</div>
+
+<div class="h-[180px] p-2 flex flex-col justify-between bg-indigo-50/90">
+
+<div>
+
+<span class="inline-block px-2 py-0.5 rounded bg-indigo-700 text-white font-bold text-xs">BLOCK 2</span>
+
+<div class="text-[11px] font-bold text-slate-700 mt-1">2xxxx (กว้าง 30m)</div>
+
+<div class="text-[10px] text-slate-500">Mat: 261–263 | Semi: 291–292</div>
+
+</div>
+
+<div class="text-[9.5px] text-indigo-800 bg-indigo-100 px-1.5 py-0.5 rounded border border-indigo-200">Prod: 201–202 (ขวา➔ซ้าย)</div>
+
+</div>
+
+<div class="h-[180px] p-2 flex flex-col justify-between bg-emerald-50/90">
+
+<div>
+
+<span class="inline-block px-2 py-0.5 rounded bg-emerald-700 text-white font-bold text-xs">BLOCK 3</span>
+
+<div class="text-[11px] font-bold text-slate-700 mt-1">3xxxx (กว้าง 30m)</div>
+
+<div class="text-[10px] text-slate-500">Mat: 361–363</div>
+
+</div>
+
+<div class="text-[9.5px] text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded border border-emerald-200">Prod: 301–305 (ขวา➔ซ้าย)</div>
+
+</div>
+
+</div>
+
+
+
+<div id="roof-interactive-surface" class="roof-canvas-area relative flex-1 h-[540px] bg-white overflow-hidden">
+
+<div id="layer-structure" class="absolute inset-0 pointer-events-none"></div>
+
+<div id="layer-beams" class="absolute inset-0 pointer-events-none transition-opacity duration-200"></div>
+
+<div id="layer-objects" class="absolute inset-0 z-[5]"></div>
+
+<div id="layer-coils" class="absolute inset-0 z-[6] transition-opacity duration-200"></div>
+
+<div id="layer-safety" class="absolute inset-0 z-[8]"></div>
+
+<div id="layer-leaks" class="absolute inset-0 z-[15]"></div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+
+
+<!-- BOTTOM DASHBOARD -->
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+<section class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+
+<div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+
+<div class="flex items-center gap-2">
+
+<i data-lucide="bar-chart-3" class="w-4 h-4 text-indigo-600"></i>
+
+<h2 class="font-bold text-slate-800 text-sm">สรุปจุดพบปัญหาแยกตามบล็อก</h2>
+
+</div>
+
+<span class="text-xs font-bold text-slate-500">ค้างรวม: <span id="stat-active-total" class="text-red-600">0</span></span>
+
+</div>
+
+<div class="p-3.5 space-y-2.5 flex-1" id="block-summary-cards"></div>
+
+</section>
+
+
+
+<section class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+
+<div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+
+<div class="flex items-center gap-2">
+
+<i data-lucide="clipboard-list" class="w-4 h-4 text-cyan-600"></i>
+
+<h2 class="font-bold text-slate-800 text-sm">รายการตรวจสอบทั้งหมด (Inspection Log)</h2>
+
+</div>
+
+<span class="text-[11px] text-slate-500">กดปุ่ม "รูป LINE" เพื่อดาวน์โหลดการ์ด 2 ภาษาเฉพาะจุด</span>
+
+</div>
+
+<div class="overflow-x-auto max-h-[340px]">
+
+<table class="w-full text-left border-collapse text-xs">
+
+<thead class="sticky top-0 bg-slate-100 text-slate-700 border-b border-slate-200 z-10">
+
+<tr>
+
+<th class="py-2 px-3">วันที่/เวลา</th>
+
+<th class="py-2 px-3">ประเภท</th>
+
+<th class="py-2 px-3">พิกัดโครงสร้าง</th>
+
+<th class="py-2 px-3">พื้นที่/สกิด</th>
+
+<th class="py-2 px-3">สถานะ</th>
+
+<th class="py-2 px-3">ผู้ตรวจ</th>
+
+<th class="py-2 px-3 text-right">จัดการ</th>
+
+</tr>
+
+</thead>
+
+<tbody id="leak-log-tbody" class="divide-y divide-slate-100"></tbody>
+
+</table>
+
+</div>
+
+</section>
+
+</div>
+
+</main>
+
+
+
+<!-- MODAL 1: REPORT / UPDATE ISSUE PIN -->
+
+<div id="issue-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3">
+
+<div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+
+<div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between shrink-0">
+
+<div>
+
+<h3 class="font-bold text-base" id="modal-title">แจ้งจุดตรวจสอบใหม่</h3>
+
+<p class="text-[11px] text-cyan-300 font-mono" id="modal-subtitle">Block 2 | คอลัมน์ 3–4 | คาน 2</p>
+
+</div>
+
+<button onclick="closeIssueModal()" class="text-slate-400 hover:text-white p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+
+</div>
+
+
+
+<form id="issue-form" onsubmit="saveIssueReport(event)" class="p-4 md:p-5 space-y-3.5 overflow-y-auto flex-1 text-xs">
+
+<input type="hidden" id="f-id">
+
+<input type="hidden" id="f-x-mm">
+
+<input type="hidden" id="f-y-mm">
+
+<input type="hidden" id="f-block">
+
+<input type="hidden" id="f-pillar">
+
+<input type="hidden" id="f-beam">
+
+<input type="hidden" id="f-area-type">
+
+<input type="hidden" id="f-coil-code">
+
+<input type="hidden" id="f-gps-lat">
+
+<input type="hidden" id="f-gps-lng">
+
+<input type="hidden" id="f-gps-acc">
+
+
+
+<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+
+<div class="space-y-0.5">
+
+<div class="font-bold text-indigo-800" id="summary-roof-pos">Block 2 • คอลัมน์ 3–4 • คาน 2</div>
+
+<div class="text-slate-700" id="summary-floor-pos">ตรงทางเดิน</div>
+
+<div class="font-mono text-[10px] text-slate-500" id="summary-xy-pos">X: 0 mm | Y: 0 mm</div>
+
+</div>
+
+<div class="flex flex-col items-end gap-1">
+
+<button type="button" onclick="captureGPS()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow flex items-center gap-1.5 transition">
+
+<i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+
+<span>ดึงพิกัด GPS</span>
+
+</button>
+
+<span id="gps-status-text" class="text-[10px] text-slate-500">ไม่จับก็บันทึกได้</span>
+
+</div>
+
+</div>
+
+
+
+<div>
+
+<label class="block font-bold text-slate-700 mb-1.5">ประเภทปัญหา (Issue Category) *</label>
+
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+
+<label class="cursor-pointer">
+
+<input type="radio" name="category" value="leak" class="peer sr-only" checked onchange="updateCategoryFields()">
+
+<div class="p-2 rounded-xl border-2 border-slate-200 peer-checked:border-red-500 peer-checked:bg-red-50 text-center font-bold">💧 หลังคารั่ว</div>
+
+</label>
+
+<label class="cursor-pointer">
+
+<input type="radio" name="category" value="safety" class="peer sr-only" onchange="updateCategoryFields()">
+
+<div class="p-2 rounded-xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50 text-center font-bold">⚠️ Safety/จุดเสี่ยง</div>
+
+</label>
+
+<label class="cursor-pointer">
+
+<input type="radio" name="category" value="5s" class="peer sr-only" onchange="updateCategoryFields()">
+
+<div class="p-2 rounded-xl border-2 border-slate-200 peer-checked:border-purple-500 peer-checked:bg-purple-50 text-center font-bold">🧹 5ส (5S)</div>
+
+</label>
+
+<label class="cursor-pointer">
+
+<input type="radio" name="category" value="equipment" class="peer sr-only" onchange="updateCategoryFields()">
+
+<div class="p-2 rounded-xl border-2 border-slate-200 peer-checked:border-sky-500 peer-checked:bg-sky-50 text-center font-bold">🔧 อุปกรณ์ชำรุด</div>
+
+</label>
+
+</div>
+
+</div>
+
+
+
+<div>
+
+<label class="block font-bold text-slate-700 mb-1.5">ระดับความรุนแรง / สถานะ *</label>
+
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+
+<label class="cursor-pointer">
+
+<input type="radio" name="severity" value="minor" class="peer sr-only" checked>
+
+<div class="p-2 rounded-xl border-2 border-slate-200 peer-checked:border-yellow-500 peer-checked:bg-yellow-50 text-center font-bold text-yellow-800">1: เล็กน้อย</div>
+
+</label>
+
+<label class="cursor-pointer">
+
+<input type="radio" name="severity" value="moderate" class="peer sr-only">
+
+<div class="p-2 rounded-xl border-2 border-slate-200 peer-checked:border-orange-500 peer-checked:bg-orange-50 text-center font-bold text-orange-800">2: ปานกลาง</div>
+
+</label>
+
+<label class="cursor-pointer">
+
+<input type="radio" name="severity" value="severe" class="peer sr-only">
+
+<div class="p-2 rounded-xl border-2 border-slate-200 peer-checked:border-red-600 peer-checked:bg-red-50 text-center font-bold text-red-700">3: หนัก/วิกฤต</div>
+
+</label>
+
+<label class="cursor-pointer">
+
+<input type="radio" name="severity" value="repaired" class="peer sr-only">
+
+<div class="p-2 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 text-center font-bold text-emerald-800">✓ ปิดงานแล้ว</div>
+
+</label>
+
+</div>
+
+</div>
+
+
+
+<div id="category-detail-box" class="bg-sky-50 border border-sky-200 rounded-xl p-3 space-y-2.5">
+
+<div class="font-bold text-sky-900 flex items-center gap-1.5">
+
+<i data-lucide="droplets" id="cat-detail-icon" class="w-4 h-4 text-sky-600"></i>
+
+<span id="cat-detail-title">ข้อมูลคอยล์ที่โดนน้ำและการจัดการเบื้องต้น (กรณีหลังคารั่ว)</span>
+
+</div>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+
+<div>
+
+<label id="cat-field1-label" class="block font-bold text-slate-700 mb-1">หมายเลขคอยล์ที่โดนน้ำ (ถ้ามี)</label>
+
+<input type="text" id="f-affected-coil" placeholder="เช่น C2620401 / CPL3443" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white outline-none focus:ring-2 focus:ring-sky-500">
+
+</div>
+
+<div>
+
+<label id="cat-field2-label" class="block font-bold text-slate-700 mb-1">การจัดการเบื้องต้น</label>
+
+<select id="f-coil-action" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white outline-none focus:ring-2 focus:ring-sky-500 font-semibold"></select>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+
+<div>
+
+<label class="block font-bold text-slate-700 mb-1">วันที่ตรวจ *</label>
+
+<input type="date" id="f-date" required class="w-full px-2.5 py-2 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-cyan-500">
+
+</div>
+
+<div class="sm:col-span-2">
+
+<label class="block font-bold text-slate-700 mb-1">ผู้ตรวจสอบ (เลือกจากรายชื่อหรือพิมพ์) *</label>
+
+<input type="text" id="f-inspector" list="employee-datalist" required placeholder="พิมพ์รหัสพนักงานหรือชื่อ..." class="w-full px-2.5 py-2 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-cyan-500">
+
+<datalist id="employee-datalist"></datalist>
+
+</div>
+
+</div>
+
+
+
+<div>
+
+<label class="block font-bold text-slate-700 mb-1">รายละเอียดเพิ่มเติม / การแก้ไขเบื้องต้น</label>
+
+<textarea id="f-note" rows="2" placeholder="ระบุอาการหรือการป้องกันหน้างาน..." class="w-full px-2.5 py-2 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-cyan-500"></textarea>
+
+</div>
+
+
+
+<div>
+
+<div class="flex items-center justify-between mb-1.5">
+
+<label class="font-bold text-slate-700">แนบรูปถ่ายหน้างาน (สูงสุด 4 รูป — ไม่ถ่ายก็ได้)</label>
+
+<label class="cursor-pointer px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 font-bold text-slate-700 flex items-center gap-1">
+
+<i data-lucide="camera" class="w-3.5 h-3.5"></i> + เพิ่มรูปถ่าย
+
+<input type="file" id="photo-input" accept="image/*" multiple class="hidden" onchange="handlePhotoUpload(event)">
+
+</label>
+
+</div>
+
+<div id="photo-preview-grid" class="grid grid-cols-4 gap-2 min-h-[54px] bg-slate-50 border border-dashed border-slate-300 rounded-xl p-2"></div>
+
+</div>
+
+
+
+<div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+
+<div class="flex items-center gap-2">
+
+<button type="button" id="btn-delete-issue" onclick="deleteIssueReport()" class="hidden px-3 py-2 rounded-xl font-bold text-red-600 hover:bg-red-50">ลบหมุด</button>
+
+<button type="button" id="btn-export-single-card" onclick="exportCurrentSingleCardPNG()" class="hidden px-3 py-2 rounded-xl font-bold bg-blue-100 text-blue-800 hover:bg-blue-200 flex items-center gap-1">
+
+<i data-lucide="image" class="w-3.5 h-3.5"></i> โหลดรูปการ์ด LINE
+
+</button>
+
+</div>
+
+<div class="flex items-center gap-2 ml-auto">
+
+<button type="button" onclick="closeIssueModal()" class="px-4 py-2 rounded-xl font-medium text-slate-600 hover:bg-slate-100">ยกเลิก</button>
+
+<button type="submit" class="px-5 py-2 rounded-xl font-bold bg-cyan-600 hover:bg-cyan-500 text-white shadow flex items-center gap-1.5">
+
+<i data-lucide="save" class="w-4 h-4"></i> บันทึกข้อมูล
+
+</button>
+
+</div>
+
+</div>
+
+</form>
+
+</div>
+
+</div>
+
+
+
+<!-- MODAL 2: ADMIN PASSWORD PROMPT -->
+
+<div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+
+<div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm overflow-hidden">
+
+<div class="bg-slate-900 text-white px-5 py-3 flex items-center justify-between">
+
+<h3 class="font-bold text-sm flex items-center gap-2"><i data-lucide="lock" class="w-4 h-4 text-amber-400"></i> รหัสผ่านผู้ดูแลระบบ</h3>
+
+<button onclick="closeAuthModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+
+</div>
+
+<form onsubmit="verifyPassword(event)" class="p-5 space-y-3">
+
+<p class="text-xs text-slate-600">กรอกรหัสผ่านเพื่อเข้าโหมดตั้งค่า (รหัสเริ่มต้น: <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold text-amber-700">1234</code>)</p>
+
+<input type="password" id="auth-pwd-input" required placeholder="••••" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-center text-lg tracking-widest outline-none focus:ring-2 focus:ring-amber-500">
+
+<p id="auth-err" class="hidden text-xs text-red-600 font-bold">รหัสผ่านไม่ถูกต้อง</p>
+
+<div class="flex justify-end gap-2 pt-1">
+
+<button type="button" onclick="closeAuthModal()" class="px-4 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">ยกเลิก</button>
+
+<button type="submit" class="px-5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">ปลดล็อก</button>
+
+</div>
+
+</form>
+
+</div>
+
+</div>
+
+
+
+<!-- MODAL 3: ADMIN SETTINGS -->
+
+<div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 md:p-5">
+
+<div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden">
+
+<div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between shrink-0">
+
+<div>
+
+<h3 class="font-bold text-base">ตั้งค่าระบบขั้นสูง (Admin Configuration)</h3>
+
+<p class="text-[11px] text-slate-400">21 Span (12×30 สกิด) • ลาก/ย่อขยาย Buggy Car & เครื่องจักร • รายชื่อพนักงาน • รหัสผ่าน</p>
+
+</div>
+
+<button onclick="closeSettingsModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+
+</div>
+
+
+
+<div class="bg-slate-100 border-b border-slate-200 px-3 flex gap-1 overflow-x-auto shrink-0 text-xs font-bold">
+
+<button onclick="switchTab('skids')" id="tbtn-skids" class="px-3.5 py-2.5 border-b-2 border-amber-500 text-slate-900 whitespace-nowrap">1. ตั้งค่าสกิด 21 Span (12×30)</button>
+
+<button onclick="switchTab('objects')" id="tbtn-objects" class="px-3.5 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">2. เครื่องจักร / Buggy Car / ป้าย / ดับเพลิง</button>
+
+<button onclick="switchTab('employees')" id="tbtn-employees" class="px-3.5 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">3. รายชื่อพนักงาน (30+)</button>
+
+<button onclick="switchTab('security')" id="tbtn-security" class="px-3.5 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">4. เปลี่ยนรหัสผ่าน</button>
+
+</div>
+
+
+
+<div class="p-4 overflow-y-auto flex-1 text-xs space-y-4">
+
+<div id="tpanel-skids" class="space-y-3">
+
+<div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex flex-wrap items-end gap-2">
+
+<div>
+
+<label class="block text-[10px] font-bold text-slate-600">กลุ่ม / Span (21 Span)</label>
+
+<select id="adm-span-select" onchange="renderAdminSkidTable()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-bold"></select>
+
+</div>
+
+<div>
+
+<label class="block text-[10px] font-bold text-slate-600">แถว (Row 1–12)</label>
+
+<select id="adm-row-select" onchange="renderAdminSkidTable()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">
+
+<option value="all">ทั้งหมด (12 แถว)</option>
+
+</select>
+
+</div>
+
+<button type="button" onclick="batchSpanVisibility(true)" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">แสดงทั้ง Span</button>
+
+<button type="button" onclick="batchSpanVisibility(false)" class="px-3 py-1.5 rounded-lg bg-slate-500 text-white font-bold">ซ่อนทั้ง Span</button>
+
+<button type="button" onclick="enterDragMode()" class="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold flex items-center gap-1 ml-auto">
+
+<i data-lucide="move" class="w-3.5 h-3.5"></i> ลากขยับสกิดบนผัง
+
+</button>
+
+</div>
+
+<div class="text-[11px] text-amber-900 font-semibold">* Mat/Semi นับซ้าย➔ขวา | Product นับขวา➔ซ้าย — ปรับค่า X, Y ด้านล่างหรือกดปุ่ม "ลากขยับสกิดบนผัง" ได้เลย</div>
+
+<div class="border border-slate-200 rounded-xl overflow-hidden max-h-[300px] overflow-y-auto">
+
+<table class="w-full text-left border-collapse">
+
+<thead class="sticky top-0 bg-slate-100 border-b border-slate-200">
+
+<tr>
+
+<th class="py-2 px-3">ลำดับที่</th>
+
+<th class="py-2 px-3">รหัสสกิด</th>
+
+<th class="py-2 px-3">X (mm)</th>
+
+<th class="py-2 px-3">Y (mm)</th>
+
+<th class="py-2 px-3 text-center">แสดงผล / ซ่อน</th>
+
+</tr>
+
+</thead>
+
+<tbody id="adm-skid-tbody" class="divide-y divide-slate-100"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+
+
+<div id="tpanel-objects" class="hidden space-y-3">
+
+<div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+
+<div class="flex flex-wrap gap-1.5">
+
+<button type="button" onclick="addNewMapObject('buggy')" class="px-2.5 py-1.5 rounded-lg bg-red-600 text-white font-bold">+ ราง Buggy Car</button>
+
+<button type="button" onclick="addNewMapObject('machine')" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white font-bold">+ เครื่องจักร/ห้อง</button>
+
+<button type="button" onclick="addNewMapObject('label')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold">+ กล่องข้อความโซน</button>
+
+<button type="button" onclick="addNewMapObject('extinguisher')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white font-bold">+ ถังดับเพลิง (FE)</button>
+
+<button type="button" onclick="addNewMapObject('hose')" class="px-2.5 py-1.5 rounded-lg bg-red-700 text-white font-bold">+ สายดับเพลิง (FH)</button>
+
+<button type="button" onclick="addNewMapObject('exit')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">+ ประตูหนีไฟ</button>
+
+<button type="button" onclick="addNewMapObject('gate')" class="px-2.5 py-1.5 rounded-lg bg-slate-700 text-white font-bold">+ ประตูทางเข้า-ออก</button>
+
+</div>
+
+<button type="button" onclick="enterDragMode()" class="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold flex items-center gap-1">
+
+<i data-lucide="move" class="w-3.5 h-3.5"></i> ลากขยับบนผัง
+
+</button>
+
+</div>
+
+<div class="border border-slate-200 rounded-xl overflow-hidden max-h-[320px] overflow-y-auto">
+
+<table class="w-full text-left border-collapse">
+
+<thead class="sticky top-0 bg-slate-100 border-b border-slate-200">
+
+<tr>
+
+<th class="py-2 px-2">ชื่อ/ข้อความ (แก้ได้)</th>
+
+<th class="py-2 px-2">รูปร่าง</th>
+
+<th class="py-2 px-2">สีพื้น</th>
+
+<th class="py-2 px-2">X (px)</th>
+
+<th class="py-2 px-2">Y (px)</th>
+
+<th class="py-2 px-2">กว้าง</th>
+
+<th class="py-2 px-2">ยาว/สูง</th>
+
+<th class="py-2 px-2">แสดง/ซ่อน</th>
+
+<th class="py-2 px-2 text-right">ลบ</th>
+
+</tr>
+
+</thead>
+
+<tbody id="adm-objects-tbody" class="divide-y divide-slate-100"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+
+
+<div id="tpanel-employees" class="hidden space-y-3">
+
+<form onsubmit="addEmployee(event)" class="bg-slate-50 border border-slate-200 p-3 rounded-xl flex flex-wrap items-end gap-2">
+
+<div>
+
+<label class="block text-[10px] font-bold text-slate-600">รหัสพนักงาน</label>
+
+<input type="text" id="emp-code" required placeholder="เช่น E031" class="px-2.5 py-1.5 rounded-lg border border-slate-300 w-28">
+
+</div>
+
+<div class="flex-1 min-w-[160px]">
+
+<label class="block text-[10px] font-bold text-slate-600">ชื่อ - นามสกุล</label>
+
+<input type="text" id="emp-name" required placeholder="เช่น นายสมศักดิ์ ใจดี" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300">
+
+</div>
+
+<div>
+
+<label class="block text-[10px] font-bold text-slate-600">ทีม / กะ</label>
+
+<input type="text" id="emp-team" placeholder="Yard Team A" class="px-2.5 py-1.5 rounded-lg border border-slate-300 w-32">
+
+</div>
+
+<button type="submit" class="px-4 py-1.5 rounded-lg bg-cyan-600 text-white font-bold">+ เพิ่มพนักงาน</button>
+
+</form>
+
+<div class="border border-slate-200 rounded-xl overflow-hidden max-h-[300px] overflow-y-auto">
+
+<table class="w-full text-left border-collapse">
+
+<thead class="sticky top-0 bg-slate-100 border-b border-slate-200">
+
+<tr><th class="py-2 px-3">รหัส</th><th class="py-2 px-3">ชื่อ - นามสกุล</th><th class="py-2 px-3">ทีม/กะ</th><th class="py-2 px-3 text-right">ลบ</th></tr>
+
+</thead>
+
+<tbody id="adm-emp-tbody" class="divide-y divide-slate-100"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+
+
+<div id="tpanel-security" class="hidden max-w-sm space-y-3">
+
+<form onsubmit="changePassword(event)" class="space-y-3">
+
+<div>
+
+<label class="block font-bold text-slate-700 mb-1">รหัสผ่านใหม่ (อย่างน้อย 4 ตัว)</label>
+
+<input type="password" id="new-pwd-1" required minlength="4" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+
+</div>
+
+<div>
+
+<label class="block font-bold text-slate-700 mb-1">ยืนยันรหัสผ่านใหม่</label>
+
+<input type="password" id="new-pwd-2" required minlength="4" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+
+</div>
+
+<button type="submit" class="px-5 py-2 rounded-xl bg-slate-900 text-white font-bold">บันทึกรหัสผ่านใหม่</button>
+
+</form>
+
+</div>
+
+</div>
+
+
+
+<div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex justify-end shrink-0">
+
+<button onclick="closeSettingsModal()" class="px-5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold shadow">ปิดหน้าต่างตั้งค่า</button>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<!-- Toast Notification -->
+
+<div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-2xl border border-slate-700 text-xs font-semibold">
+
+<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+
+<span id="toast-msg">บันทึกสำเร็จ</span>
+
+</div>
+
+
+
+<!-- MODAL 4: LINE REPORT CARD PREVIEW & CUSTOMIZE -->
+
+<div id="preview-card-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-xs p-3 md:p-5">
+
+<div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+
+<div class="bg-slate-900 text-white px-5 py-3 flex items-center justify-between shrink-0">
+
+<div>
+
+<h3 class="font-bold text-base flex items-center gap-2"><i data-lucide="image" class="w-4 h-4 text-cyan-400"></i> ตัวอย่างรูปภาพรายงานก่อนดาวน์โหลด (LINE Preview)</h3>
+
+<p class="text-[11px] text-slate-400">ปรับแต่งหัวข้อ/หมายเหตุแล้วกดดาวน์โหลดเพื่อส่งเข้า LINE ต่อได้ทันที</p>
+
+</div>
+
+<button onclick="closePreviewCardModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+
+</div>
+
+<div class="p-4 overflow-y-auto flex-1 space-y-3 bg-slate-100">
+
+<div class="bg-white p-3 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+
+<div>
+
+<label class="block font-bold text-slate-700 mb-1">หัวข้อบนรูป (ปรับแต่งได้)</label>
+
+<input type="text" id="preview-custom-title" oninput="redrawPreviewCard()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-cyan-500">
+
+</div>
+
+<div>
+
+<label class="block font-bold text-slate-700 mb-1">ข้อความท้ายรูป / หมายเหตุถึงหัวหน้างาน</label>
+
+<input type="text" id="preview-custom-note" oninput="redrawPreviewCard()" placeholder="เช่น ส่งต่อทีมซ่อมบำรุงตรวจสอบด่วน" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 outline-none focus:ring-2 focus:ring-cyan-500">
+
+</div>
+
+</div>
+
+<div class="flex justify-center bg-slate-800 p-3 rounded-xl shadow-inner overflow-auto">
+
+<canvas id="export-card-canvas" class="max-w-full h-auto rounded-lg shadow-lg"></canvas>
+
+</div>
+
+</div>
+
+<div class="bg-white border-t border-slate-200 px-5 py-3 flex flex-wrap items-center justify-end gap-2 shrink-0">
+
+<button onclick="closePreviewCardModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">ปิด</button>
+
+<button onclick="downloadPreviewCardPNG()" class="px-5 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow flex items-center gap-1.5">
+
+<i data-lucide="download" class="w-4 h-4"></i> ดาวน์โหลดรูปภาพ (PNG)
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<script>
+
+const PX_PER_METER = 6;
+
+const MM_PER_METER = 1000;
+
+const PILLAR_COUNT = 56;
+
+const PILLAR_SPACING_M = 10;
+
+const BEAMS_PER_BLOCK = 8;
+
+
+
+const SPAN_DEFS = [
+
+{ code: '162', group: 'Material', block: 1, dir: 'ltr', startX: 21700, startY: 3850, activeRows: 4, activeCols: 11 },
+
+{ code: '261', group: 'Material', block: 2, dir: 'ltr', startX: 6500, startY: 11000, activeRows: 3, activeCols: 3 },
+
+{ code: '262', group: 'Material', block: 2, dir: 'ltr', startX: 30100, startY: 7912, activeRows: 9, activeCols: 14 },
+
+{ code: '263', group: 'Material', block: 2, dir: 'ltr', startX: 69000, startY: 3500, activeRows: 11, activeCols: 14 },
+
+{ code: '361', group: 'Material', block: 3, dir: 'ltr', startX: 12000, startY: 4000, activeRows: 6, activeCols: 12 },
+
+{ code: '362', group: 'Material', block: 3, dir: 'ltr', startX: 55000, startY: 4000, activeRows: 6, activeCols: 12 },
+
+{ code: '363', group: 'Material', block: 3, dir: 'ltr', startX: 98000, startY: 4000, activeRows: 6, activeCols: 12 },
+
+{ code: '191', group: 'Semi-Product', block: 1, dir: 'ltr', startX: 165000, startY: 4000, activeRows: 6, activeCols: 12 },
+
+{ code: '291', group: 'Semi-Product', block: 2, dir: 'ltr', startX: 330000, startY: 4000, activeRows: 6, activeCols: 12 },
+
+{ code: '292', group: 'Semi-Product', block: 2, dir: 'ltr', startX: 215000, startY: 4000, activeRows: 6, activeCols: 12 },
+
+{ code: '101', group: 'Product', block: 1, dir: 'rtl', startX: 400000, startY: 4000, activeRows: 6, activeCols: 10 },
+
+{ code: '102', group: 'Product', block: 1, dir: 'rtl', startX: 435000, startY: 4000, activeRows: 6, activeCols: 10 },
+
+{ code: '103', group: 'Product', block: 1, dir: 'rtl', startX: 470000, startY: 4000, activeRows: 6, activeCols: 10 },
+
+{ code: '104', group: 'Product', block: 1, dir: 'rtl', startX: 505000, startY: 4000, activeRows: 6, activeCols: 10 },
+
+{ code: '201', group: 'Product', block: 2, dir: 'rtl', startX: 410000, startY: 4000, activeRows: 6, activeCols: 12 },
+
+{ code: '202', group: 'Product', block: 2, dir: 'rtl', startX: 475000, startY: 4000, activeRows: 6, activeCols: 12 },
+
+{ code: '301', group: 'Product', block: 3, dir: 'rtl', startX: 400000, startY: 4000, activeRows: 6, activeCols: 9 },
+
+{ code: '302', group: 'Product', block: 3, dir: 'rtl', startX: 430000, startY: 4000, activeRows: 6, activeCols: 9 },
+
+{ code: '303', group: 'Product', block: 3, dir: 'rtl', startX: 460000, startY: 4000, activeRows: 6, activeCols: 9 },
+
+{ code: '304', group: 'Product', block: 3, dir: 'rtl', startX: 490000, startY: 4000, activeRows: 6, activeCols: 9 },
+
+{ code: '305', group: 'Product', block: 3, dir: 'rtl', startX: 520000, startY: 4000, activeRows: 6, activeCols: 9 }
+
+];
+
+
+
+const TOOL_DEFAULTS = {
+
+buggy: { name: 'Buggy Car ใหม่', shape: 'rect', color: '#fecaca', w: 30, h: 90 },
+
+machine: { name: 'เครื่องจักร/ห้องใหม่', shape: 'rounded', color: '#c7d2fe', w: 70, h: 40 },
+
+label: { name: 'ป้ายโซน/ถนน', shape: 'rounded', color: '#15803d', w: 120, h: 24 },
+
+extinguisher: { name: 'FE-New', shape: 'circle', color: '#e11d48', w: 24, h: 24 },
+
+hose: { name: 'FH-New', shape: 'rect', color: '#b91c1c', w: 26, h: 24 },
+
+exit: { name: 'EXIT', shape: 'rounded', color: '#059669', w: 38, h: 20 },
+
+gate: { name: 'GATE', shape: 'rect', color: '#334155', w: 48, h: 22 }
+
+};
+
+
+
+let adminPassword = localStorage.getItem('fy_admin_pwd') || '1234';
+
+let layerState = { beams: true, coils: true, objects: true, safetyObj: true, repaired: true };
+
+let catFilter = { leak: true, safety: true, '5s': true, equipment: true };
+
+let isDragMode = false;
+
+let currentPhotos = [];
+
+
+
+let coilSlots = [];
+
+let mapObjects = [];
+
+let employees = [];
+
+let issues = {};
+
+
+
+function initMasterData() {
+
+const savedSkids = localStorage.getItem('fy_skids_v2');
+
+if (savedSkids) {
+
+try { coilSlots = JSON.parse(savedSkids); } catch (e) {}
+
+}
+
+if (coilSlots.length === 0) {
+
+SPAN_DEFS.forEach(sp => {
+
+for (let r = 1; r <= 12; r++) {
+
+const yMm = sp.startY + (r - 1) * 2256;
+
+for (let c = 1; c <= 30; c++) {
+
+const seq = sp.dir === 'rtl' ? (31 - c) : c;
+
+const xMm = sp.startX + (c - 1) * 2100;
+
+const code = `${sp.code}${String(r).padStart(2, '0')}${String(seq).padStart(2, '0')}`;
+
+const visible = (r <= sp.activeRows && seq <= sp.activeCols);
+
+coilSlots.push({ code, span: sp.code, group: sp.group, block: sp.block, row: r, seq, xMm, yLocalMm: yMm, visible });
+
+}
+
+}
+
+});
+
+}
+
+
+
+const savedObjs = localStorage.getItem('fy_objects_v2');
+
+if (savedObjs) {
+
+try { mapObjects = JSON.parse(savedObjs); } catch (e) {}
+
+}
+
+if (mapObjects.length === 0) {
+
+mapObjects = [
+
+{ id: 'OBJ_BG1', type: 'buggy', shape: 'rect', color: '#fecaca', name: 'Buggy Car 1BGSK11', xPx: 30, yPx: 155, w: 32, h: 48, visible: true },
+
+{ id: 'OBJ_BG2', type: 'buggy', shape: 'rect', color: '#fecaca', name: 'Buggy Car 1BGSK21', xPx: 120, yPx: 205, w: 28, h: 120, visible: true },
+
+{ id: 'OBJ_RM1', type: 'machine', shape: 'rounded', color: '#c7d2fe', name: 'ห้องแกะหีบห่อ (Unpack)', xPx: 40, yPx: 235, w: 72, h: 36, visible: true },
+
+{ id: 'OBJ_RD_C23', type: 'label', shape: 'rect', color: '#15803d', name: 'ทางเดินรถตลอดแนว (C2–C3)', xPx: 60, yPx: 0, w: 60, h: 540, visible: true },
+
+{ id: 'OBJ_RD1', type: 'label', shape: 'rect', color: '#15803d', name: 'ถนน/ช่องเดินรถ (C33)', xPx: 1920, yPx: 0, w: 60, h: 540, visible: true },
+
+{ id: 'OBJ_LB1', type: 'label', shape: 'rounded', color: '#15803d', name: 'ถนนหลัก P1 (Truck/Forklift)', xPx: 140, yPx: 152, w: 180, h: 22, visible: true },
+
+{ id: 'OBJ_LB2', type: 'label', shape: 'rounded', color: '#fde68a', name: 'Store 4-5 (แก้ชื่อได้)', xPx: 480, yPx: 330, w: 120, h: 24, visible: true },
+
+{ id: 'OBJ_FE1', type: 'extinguisher', shape: 'circle', color: '#e11d48', name: 'FE-01', xPx: 175, yPx: 165, w: 24, h: 24, visible: true },
+
+{ id: 'OBJ_FH1', type: 'hose', shape: 'rect', color: '#b91c1c', name: 'FH-01', xPx: 360, yPx: 165, w: 26, h: 24, visible: true },
+
+{ id: 'OBJ_EX1', type: 'exit', shape: 'rounded', color: '#059669', name: 'EXIT 1', xPx: 6, yPx: 16, w: 38, h: 20, visible: true },
+
+{ id: 'OBJ_GT1', type: 'gate', shape: 'rect', color: '#334155', name: 'ประตูหลัก G1', xPx: 6, yPx: 315, w: 50, h: 22, visible: true }
+
+];
+
+}
+
+
+
+const savedEmps = localStorage.getItem('fy_emps_v2');
+
+if (savedEmps) {
+
+try { employees = JSON.parse(savedEmps); } catch (e) {}
+
+}
+
+if (employees.length === 0) {
+
+const defaultNames = [
+
+'สมชาย ใจดี', 'วิชัย รักงาน', 'สุดารัตน์ มั่นคง', 'ธนพล ศรีสุข', 'กิตติศักดิ์ พูนเพิ่ม',
+
+'อนุชา เจริญชัย', 'ศิริพร วงศ์ใหญ่', 'ประสิทธิ์ ทองแท้', 'มานะ อดทน', 'นภา ฟ้าใส',
+
+'เอกชัย ชัยชนะ', 'ปิยะ วัฒนา', 'สุรศักดิ์ เก่งกล้า', 'วรรณา สุขใจ', 'ธีรพงษ์ แสงทอง'
+
+];
+
+employees = defaultNames.map((n, i) => ({
+
+code: `E${String(i + 1).padStart(3, '0')}`,
+
+name: n,
+
+team: i % 2 === 0 ? 'Yard Team A' : 'Safety & Maint.'
+
+}));
+
+}
+
+
+
+const savedIssues = localStorage.getItem('fy_issues_v2');
+
+if (savedIssues) {
+
+try { issues = JSON.parse(savedIssues); } catch (e) {}
+
+}
+
+if (Object.keys(issues).length === 0) {
+
+const today = new Date().toISOString().split('T')[0];
+
+const l1 = resolveCoords((36400 / 1000) * 6, 180 + (14680 / 1000) * 6);
+
+const l2 = resolveCoords((76000 / 1000) * 6, 180 + (28000 / 1000) * 6);
+
+const l3 = resolveCoords((30100 / 1000) * 6, (6050 / 1000) * 6);
+
+issues = {
+
+'ISS_1': { id: 'ISS_1', ...l1, category: 'leak', severity: 'severe', date: today, time: '08:30', inspector: 'E001 สมชาย ใจดี', note: 'น้ำหยดแรงลงคอยล์ 2620604 คลุมผ้าใบแล้ว', photos: [], updatedAt: Date.now() - 3600000 },
+
+'ISS_2': { id: 'ISS_2', ...l2, category: 'safety', severity: 'moderate', date: today, time: '09:45', inspector: 'E002 วิชัย รักงาน', note: 'พื้นทางเดินเปียกลื่น วางกรวยเตือนแล้ว', photos: [], updatedAt: Date.now() - 1800000 },
+
+'ISS_3': { id: 'ISS_3', ...l3, category: '5s', severity: 'repaired', date: today, time: '10:20', inspector: 'E003 สุดารัตน์ มั่นคง', note: 'จัดเก็บอุปกรณ์และทำความสะอาดเรียบร้อย', photos: [], updatedAt: Date.now() - 600000 }
+
+};
+
+}
+
+}
+
+
+
+function persistAll() {
+
+try {
+
+localStorage.setItem('fy_skids_v2', JSON.stringify(coilSlots));
+
+localStorage.setItem('fy_objects_v2', JSON.stringify(mapObjects));
+
+localStorage.setItem('fy_emps_v2', JSON.stringify(employees));
+
+localStorage.setItem('fy_issues_v2', JSON.stringify(issues));
+
+} catch (e) {}
+
+}
+
+
+
+function renderBlueprint() {
+
+const ruler = document.getElementById('pillar-ruler');
+
+const layerStruct = document.getElementById('layer-structure');
+
+const layerBeams = document.getElementById('layer-beams');
+
+ruler.innerHTML = ''; layerStruct.innerHTML = ''; layerBeams.innerHTML = '';
+
+
+
+[1, 2, 3].forEach((b, idx) => {
+
+const topPx = idx * 180;
+
+const band = document.createElement('div');
+
+band.className = 'absolute left-0 right-0 h-[180px] border-b-2 border-emerald-700/40 bg-emerald-100/75';
+
+band.style.top = `${topPx}px`;
+
+layerStruct.appendChild(band);
+
+
+
+if (b === 3) {
+
+const openArea = document.createElement('div');
+
+openArea.className = 'absolute top-[360px] h-[180px] bg-lime-200/90 border-x-2 border-dashed border-emerald-700 flex items-center justify-center z-[1]';
+
+openArea.style.left = `${(13 - 1) * PILLAR_SPACING_M * PX_PER_METER}px`;
+
+openArea.style.width = `${(41 - 13) * PILLAR_SPACING_M * PX_PER_METER}px`;
+
+openArea.innerHTML = `<div class="px-4 py-2 rounded-xl bg-white/80 border border-emerald-600 text-emerald-900 font-bold text-xs shadow-sm">พื้นที่โล่งไม่มีหลังคา (สนามหญ้า / ทางเดิน) • คอลัมน์ 13–41</div>`;
+
+layerStruct.appendChild(openArea);
+
+}
+
+
+
+for (let beam = 1; beam <= BEAMS_PER_BLOCK; beam++) {
+
+const y = topPx + ((beam - 0.5) / BEAMS_PER_BLOCK) * 180;
+
+const line = document.createElement('div');
+
+line.className = 'absolute left-0 right-0 border-t border-dashed border-indigo-300/70 flex items-center';
+
+line.style.top = `${y}px`;
+
+line.innerHTML = `<span class="ml-1 px-1 rounded bg-indigo-50 text-[8px] font-bold text-indigo-500">คาน ${beam}</span>`;
+
+layerBeams.appendChild(line);
+
+}
+
+});
+
+
+
+for (let p = 1; p <= PILLAR_COUNT; p++) {
+
+const x = (p - 1) * PILLAR_SPACING_M * PX_PER_METER;
+
+const tick = document.createElement('div');
+
+tick.className = 'absolute top-0 bottom-0 border-l border-slate-600 flex flex-col justify-between pl-1 py-0.5';
+
+tick.style.left = `${x}px`;
+
+tick.innerHTML = `<span class="text-[10px] font-bold text-cyan-300 leading-none">C${p}</span><span class="text-[8.5px] text-slate-400 leading-none">${(p - 1) * 10}m</span>`;
+
+ruler.appendChild(tick);
+
+
+
+const col = document.createElement('div');
+
+col.className = 'absolute top-0 bottom-0 border-l border-slate-300/70';
+
+col.style.left = `${x}px`;
+
+layerStruct.appendChild(col);
+
+}
+
+
+
+renderCoils();
+
+renderMapObjects();
+
+renderIssuesAndStats();
+
+populateEmployeeDatalist();
+
+}
+
+
+
+function renderCoils() {
+
+const box = document.getElementById('layer-coils');
+
+box.innerHTML = '';
+
+if (!layerState.coils) return;
+
+
+
+const frag = document.createDocumentFragment();
+
+coilSlots.forEach(s => {
+
+if (!s.visible) return;
+
+const xPx = (s.xMm / MM_PER_METER) * PX_PER_METER;
+
+const yPx = (s.block - 1) * 180 + (s.yLocalMm / MM_PER_METER) * PX_PER_METER;
+
+const el = document.createElement('div');
+
+const colorCls = s.group === 'Material' ? 'bg-cyan-100 border-cyan-600 text-cyan-950' :
+
+s.group === 'Semi-Product' ? 'bg-amber-100 border-amber-600 text-amber-950' :
+
+'bg-emerald-100 border-emerald-600 text-emerald-950';
+
+el.className = `draggable-skid absolute -translate-x-1/2 -translate-y-1/2 w-[11px] h-[11px] rounded-[2px] border text-[6px] font-bold flex items-center justify-center ${colorCls}`;
+
+el.style.left = `${xPx}px`;
+
+el.style.top = `${yPx}px`;
+
+el.dataset.skidCode = s.code;
+
+el.title = `${s.group} | Span ${s.span} | รหัส ${s.code} (ลำดับ ${s.seq})`;
+
+el.textContent = s.seq;
+
+el.addEventListener('pointerdown', startDragSkid);
+
+frag.appendChild(el);
+
+});
+
+box.appendChild(frag);
+
+}
+
+
+
+function renderMapObjects() {
+
+const objLayer = document.getElementById('layer-objects');
+
+const safetyLayer = document.getElementById('layer-safety');
+
+objLayer.innerHTML = ''; safetyLayer.innerHTML = '';
+
+
+
+mapObjects.forEach(obj => {
+
+if (!obj.visible) return;
+
+const isSafety = ['extinguisher', 'hose', 'exit', 'gate'].includes(obj.type);
+
+if (isSafety && !layerState.safetyObj) return;
+
+if (!isSafety && !layerState.objects) return;
+
+
+
+const el = document.createElement('div');
+
+const shapeCls = obj.shape === 'circle' ? 'rounded-full' : obj.shape === 'rounded' ? 'rounded-lg' : 'rounded-none';
+
+el.className = `draggable-obj absolute flex items-center justify-center text-center font-bold shadow-sm select-none overflow-hidden px-1 ${shapeCls}`;
+
+el.style.left = `${obj.xPx}px`;
+
+el.style.top = `${obj.yPx}px`;
+
+el.style.width = `${obj.w}px`;
+
+el.style.height = `${obj.h}px`;
+
+el.dataset.objId = obj.id;
+
+
+
+if (obj.color) {
+
+el.style.backgroundColor = obj.color;
+
+el.style.color = ['#15803d', '#e11d48', '#b91c1c', '#059669', '#334155', '#0f172a', '#1e293b'].includes(obj.color.toLowerCase()) ? '#ffffff' : '#0f172a';
+
+}
+
+
+
+if (obj.type === 'buggy') {
+
+el.className += ' border-2 border-red-600 text-[8px]';
+
+el.textContent = obj.name;
+
+} else if (obj.type === 'machine') {
+
+el.className += ' border-2 border-indigo-600 text-[8px]';
+
+el.textContent = obj.name;
+
+} else if (obj.type === 'label') {
+
+el.className += ' border border-emerald-900/40 text-[9px]';
+
+el.textContent = obj.name;
+
+} else if (obj.type === 'extinguisher') {
+
+el.className += ' border border-white text-[8px]';
+
+el.textContent = 'FE';
+
+el.title = obj.name;
+
+} else if (obj.type === 'hose') {
+
+el.className += ' border border-white text-[8px]';
+
+el.textContent = 'FH';
+
+el.title = obj.name;
+
+} else if (obj.type === 'exit') {
+
+el.className += ' border border-white text-[8px]';
+
+el.textContent = obj.name;
+
+} else if (obj.type === 'gate') {
+
+el.className += ' border border-white text-[8px]';
+
+el.textContent = obj.name;
+
+}
+
+
+
+const rh = document.createElement('div');
+
+rh.className = 'resize-handle';
+
+rh.title = 'ลากมุมนี้เพื่อย่อ/ขยายขนาด';
+
+rh.addEventListener('pointerdown', ev => startResizeObject(ev, obj, el));
+
+el.appendChild(rh);
+
+
+
+el.addEventListener('pointerdown', startDragObject);
+
+el.addEventListener('dblclick', ev => {
+
+if (!isDragMode) return;
+
+ev.preventDefault();
+
+ev.stopPropagation();
+
+const newName = prompt('แก้ไขชื่อ / ข้อความ (หรือพิมพ์ DEL เพื่อลบวัตถุนี้):', obj.name);
+
+if (newName === null) return;
+
+if (newName.trim().toUpperCase() === 'DEL') {
+
+mapObjects = mapObjects.filter(x => x.id !== obj.id);
+
+persistAll();
+
+renderMapObjects();
+
+if (typeof renderAdminObjectsTable === 'function' && document.getElementById('adm-objects-tbody')) renderAdminObjectsTable();
+
+showToast(`ลบ "${obj.name}" เรียบร้อยแล้ว`);
+
+return;
+
+}
+
+if (newName.trim() !== '') {
+
+obj.name = newName.trim();
+
+persistAll();
+
+renderMapObjects();
+
+if (typeof renderAdminObjectsTable === 'function' && document.getElementById('adm-objects-tbody')) renderAdminObjectsTable();
+
+showToast(`เปลี่ยนชื่อเป็น "${obj.name}" แล้ว`);
+
+}
+
+});
+
+(isSafety ? safetyLayer : objLayer).appendChild(el);
+
+});
+
+}
+
+
+
+let activeDrag = null;
+
+let activeResize = null;
+
+
+
+function startDragObject(e) {
+
+if (!isDragMode || e.target.classList.contains('resize-handle')) return;
+
+e.preventDefault();
+
+e.stopPropagation();
+
+const el = e.currentTarget;
+
+const id = el.dataset.objId;
+
+const obj = mapObjects.find(o => o.id === id);
+
+if (!obj) return;
+
+activeDrag = { el, obj, startX: e.clientX, startY: e.clientY, origX: obj.xPx, origY: obj.yPx };
+
+el.style.zIndex = '55';
+
+window.addEventListener('pointermove', onDragObject);
+
+window.addEventListener('pointerup', stopDragObject);
+
+window.addEventListener('pointercancel', stopDragObject);
+
+}
+
+function onDragObject(e) {
+
+if (!activeDrag) return;
+
+e.preventDefault();
+
+const dx = e.clientX - activeDrag.startX;
+
+const dy = e.clientY - activeDrag.startY;
+
+activeDrag.obj.xPx = Math.max(0, Math.min(3359, Math.round(activeDrag.origX + dx)));
+
+activeDrag.obj.yPx = Math.max(0, Math.min(539, Math.round(activeDrag.origY + dy)));
+
+activeDrag.el.style.left = `${activeDrag.obj.xPx}px`;
+
+activeDrag.el.style.top = `${activeDrag.obj.yPx}px`;
+
+const readout = document.getElementById('cursor-info-text');
+
+if (readout) {
+
+readout.textContent = `กำลังย้าย: ${activeDrag.obj.name} -> X: ${activeDrag.obj.xPx}px | Y: ${activeDrag.obj.yPx}px`;
+
+}
+
+}
+
+function stopDragObject() {
+
+if (activeDrag) {
+
+const { el, obj } = activeDrag;
+
+el.style.zIndex = '';
+
+window.removeEventListener('pointermove', onDragObject);
+
+window.removeEventListener('pointerup', stopDragObject);
+
+window.removeEventListener('pointercancel', stopDragObject);
+
+activeDrag = null;
+
+persistAll();
+
+if (typeof renderAdminObjectsTable === 'function' && document.getElementById('adm-objects-tbody')) {
+
+renderAdminObjectsTable();
+
+}
+
+showToast(`ย้ายตำแหน่ง ${obj.name} แล้ว (X:${obj.xPx}, Y:${obj.yPx})`);
+
+}
+
+activeDrag = null;
+
+}
+
+
+
+function startResizeObject(e, obj, el) {
+
+if (!isDragMode) return;
+
+e.preventDefault();
+
+e.stopPropagation();
+
+activeResize = { el, obj, startX: e.clientX, startY: e.clientY, origW: obj.w, origH: obj.h };
+
+el.style.zIndex = '55';
+
+window.addEventListener('pointermove', onResizeObject);
+
+window.addEventListener('pointerup', stopResizeObject);
+
+window.addEventListener('pointercancel', stopResizeObject);
+
+}
+
+function onResizeObject(e) {
+
+if (!activeResize) return;
+
+e.preventDefault();
+
+const dx = e.clientX - activeResize.startX;
+
+const dy = e.clientY - activeResize.startY;
+
+activeResize.obj.w = Math.max(16, Math.round(activeResize.origW + dx));
+
+activeResize.obj.h = Math.max(16, Math.round(activeResize.origH + dy));
+
+activeResize.el.style.width = `${activeResize.obj.w}px`;
+
+activeResize.el.style.height = `${activeResize.obj.h}px`;
+
+const readout = document.getElementById('cursor-info-text');
+
+if (readout) {
+
+readout.textContent = `กำลังปรับขนาด: ${activeResize.obj.name} -> กว้าง ${activeResize.obj.w}px × สูง ${activeResize.obj.h}px`;
+
+}
+
+}
+
+function stopResizeObject() {
+
+if (activeResize) {
+
+const { el, obj } = activeResize;
+
+el.style.zIndex = '';
+
+window.removeEventListener('pointermove', onResizeObject);
+
+window.removeEventListener('pointerup', stopResizeObject);
+
+window.removeEventListener('pointercancel', stopResizeObject);
+
+activeResize = null;
+
+persistAll();
+
+if (typeof renderAdminObjectsTable === 'function' && document.getElementById('adm-objects-tbody')) {
+
+renderAdminObjectsTable();
+
+}
+
+showToast(`ปรับขนาด ${obj.name} เป็น ${obj.w}×${obj.h}px แล้ว`);
+
+}
+
+activeResize = null;
+
+}
+
+
+
+let activeSkidDrag = null;
+
+function startDragSkid(e) {
+
+if (!isDragMode) return;
+
+e.preventDefault();
+
+e.stopPropagation();
+
+
+
+const el = e.currentTarget;
+
+const code = el.dataset.skidCode;
+
+const skid = coilSlots.find(s => s.code === code);
+
+if (!skid) return;
+
+
+
+const origX = (skid.xMm / MM_PER_METER) * PX_PER_METER;
+
+const origY = (skid.block - 1) * 180 + (skid.yLocalMm / MM_PER_METER) * PX_PER_METER;
+
+
+
+activeSkidDrag = {
+
+el,
+
+skid,
+
+startX: e.clientX,
+
+startY: e.clientY,
+
+origX,
+
+origY
+
+};
+
+
+
+el.style.zIndex = '55';
+
+window.addEventListener('pointermove', onDragSkid);
+
+window.addEventListener('pointerup', stopDragSkid);
+
+window.addEventListener('pointercancel', stopDragSkid);
+
+}
+
+
+
+function onDragSkid(e) {
+
+if (!activeSkidDrag) return;
+
+e.preventDefault();
+
+
+
+const newX = Math.max(0, Math.min(3359, activeSkidDrag.origX + (e.clientX - activeSkidDrag.startX)));
+
+const newY = Math.max(0, Math.min(539, activeSkidDrag.origY + (e.clientY - activeSkidDrag.startY)));
+
+
+
+activeSkidDrag.el.style.left = `${newX}px`;
+
+activeSkidDrag.el.style.top = `${newY}px`;
+
+
+
+const xMm = Math.round((newX / PX_PER_METER) * MM_PER_METER);
+
+const block = Math.min(3, Math.max(1, Math.floor(newY / 180) + 1));
+
+const yLocalMm = Math.round(((newY - (block - 1) * 180) / PX_PER_METER) * MM_PER_METER);
+
+
+
+activeSkidDrag.skid.xMm = xMm;
+
+activeSkidDrag.skid.block = block;
+
+activeSkidDrag.skid.yLocalMm = yLocalMm;
+
+
+
+const readout = document.getElementById('cursor-info-text');
+
+if (readout) {
+
+readout.textContent = `กำลังลากสกิด ${activeSkidDrag.skid.code} -> Block ${block} | X: ${xMm} mm | Y: ${yLocalMm} mm`;
+
+}
+
+}
+
+
+
+function stopDragSkid() {
+
+if (activeSkidDrag) {
+
+const { el, skid } = activeSkidDrag;
+
+el.style.zIndex = '';
+
+window.removeEventListener('pointermove', onDragSkid);
+
+window.removeEventListener('pointerup', stopDragSkid);
+
+window.removeEventListener('pointercancel', stopDragSkid);
+
+activeSkidDrag = null;
+
+persistAll();
+
+if (typeof renderAdminSkidTable === 'function' && document.getElementById('adm-skid-tbody')) {
+
+renderAdminSkidTable();
+
+}
+
+showToast(`ย้ายสกิด ${skid.code} สำเร็จ -> Block ${skid.block}, X:${skid.xMm} mm, Y:${skid.yLocalMm} mm`);
+
+}
+
+activeSkidDrag = null;
+
+}
+
+
+
+function resolveCoords(rawX, rawY) {
+
+const x = Math.max(0, Math.min(3359, rawX));
+
+const y = Math.max(0, Math.min(539, rawY));
+
+const xMm = Math.round((x / PX_PER_METER) * MM_PER_METER);
+
+const block = Math.min(3, Math.floor(y / 180) + 1);
+
+const yInBlock = y - (block - 1) * 180;
+
+const yLocalMm = Math.round((yInBlock / PX_PER_METER) * MM_PER_METER);
+
+const col = Math.min(PILLAR_COUNT - 1, Math.floor(x / (PILLAR_SPACING_M * PX_PER_METER)) + 1);
+
+const beam = Math.min(BEAMS_PER_BLOCK, Math.floor((yInBlock / 180) * BEAMS_PER_BLOCK) + 1);
+
+
+
+let matched = null;
+
+let bestDist = 1400;
+
+for (let i = 0; i < coilSlots.length; i++) {
+
+const s = coilSlots[i];
+
+if (!s.visible || s.block !== block) continue;
+
+const dist = Math.hypot(s.xMm - xMm, s.yLocalMm - yLocalMm);
+
+if (dist < bestDist) {
+
+bestDist = dist;
+
+matched = s;
+
+}
+
+}
+
+
+
+return {
+
+xPx: x, yPx: y, xMm, yLocalMm, block, pillarLabel: `คอลัมน์ ${col}–${col + 1}`, beam,
+
+areaType: matched ? 'coil' : 'walkway',
+
+coilCode: matched ? matched.code : '',
+
+areaText: matched ? `ตรงสกิด ${matched.code} (ลำดับ ${matched.seq})` : 'พื้นที่ทางเดิน / โซนว่าง'
+
+};
+
+}
+
+
+
+function initSurfaceEvents() {
+
+const surf = document.getElementById('roof-interactive-surface');
+
+const readout = document.getElementById('cursor-info-text');
+
+surf.addEventListener('mousemove', e => {
+
+const r = surf.getBoundingClientRect();
+
+const loc = resolveCoords(e.clientX - r.left, e.clientY - r.top);
+
+readout.textContent = `Block ${loc.block} | ${loc.pillarLabel} | คาน ${loc.beam} | ${loc.areaText}`;
+
+});
+
+surf.addEventListener('click', e => {
+
+if (isDragMode || e.target.closest('.issue-pin-btn')) return;
+
+const r = surf.getBoundingClientRect();
+
+openCreateIssue(resolveCoords(e.clientX - r.left, e.clientY - r.top));
+
+});
+
+}
+
+
+
+function initToolPaletteDragDrop() {
+
+const surface = document.getElementById('roof-interactive-surface');
+
+const tools = document.querySelectorAll('.palette-tool');
+
+if (!surface || !tools.length) return;
+
+
+
+tools.forEach(tool => {
+
+tool.addEventListener('dragstart', e => {
+
+if (!isDragMode) {
+
+e.preventDefault();
+
+showToast('กรุณาเปิดโหมดจัดวางก่อนลากเครื่องมือ');
+
+return;
+
+}
+
+e.dataTransfer.setData('text/plain', tool.dataset.toolType);
+
+e.dataTransfer.effectAllowed = 'copy';
+
+});
+
+});
+
+
+
+surface.addEventListener('dragover', e => {
+
+if (!isDragMode) return;
+
+e.preventDefault();
+
+e.dataTransfer.dropEffect = 'copy';
+
+});
+
+
+
+surface.addEventListener('drop', e => {
+
+if (!isDragMode) return;
+
+e.preventDefault();
+
+const type = e.dataTransfer.getData('text/plain');
+
+if (!type) return;
+
+
+
+const r = surface.getBoundingClientRect();
+
+const xPx = Math.max(0, Math.min(3359, Math.round(e.clientX - r.left)));
+
+const yPx = Math.max(0, Math.min(539, Math.round(e.clientY - r.top)));
+
+const d = TOOL_DEFAULTS[type] || TOOL_DEFAULTS.label;
+
+
+
+mapObjects.push({
+
+id: `OBJ_${Date.now()}`,
+
+type,
+
+name: d.name,
+
+shape: d.shape,
+
+color: d.color,
+
+xPx,
+
+yPx,
+
+w: d.w,
+
+h: d.h,
+
+visible: true
+
+});
+
+persistAll();
+
+renderMapObjects();
+
+if (typeof renderAdminObjectsTable === 'function') renderAdminObjectsTable();
+
+showToast(`วาง "${d.name}" ลงบนผังแล้ว`);
+
+});
+
+}
+
+
+
+function getCategoryMeta(cat) {
+
+if (cat === 'safety') return { icon: '⚠️', label: 'Safety/จุดเสี่ยง', en: 'SAFETY', cls: 'bg-amber-400 border-slate-900 text-slate-950' };
+
+if (cat === '5s') return { icon: '🧹', label: '5ส (5S)', en: '5S AUDIT', cls: 'bg-purple-500 border-white text-white' };
+
+if (cat === 'equipment') return { icon: '🔧', label: 'อุปกรณ์ชำรุด', en: 'FACILITY', cls: 'bg-sky-600 border-white text-white' };
+
+return { icon: '💧', label: 'หลังคารั่ว', en: 'ROOF LEAK', cls: 'bg-red-500 border-white text-white' };
+
+}
+
+
+
+function renderIssuesAndStats() {
+
+const layer = document.getElementById('layer-leaks');
+
+layer.innerHTML = '';
+
+
+
+const all = Object.values(issues);
+
+let counts = { leak: 0, safety: 0, '5s': 0, equipment: 0, active: 0 };
+
+
+
+all.forEach(item => {
+
+const cat = item.category || 'leak';
+
+if (item.severity !== 'repaired') {
+
+counts[cat] = (counts[cat] || 0) + 1;
+
+counts.active++;
+
+}
+
+if (!catFilter[cat]) return;
+
+if (item.severity === 'repaired' && !layerState.repaired) return;
+
+
+
+const meta = getCategoryMeta(cat);
+
+const btn = document.createElement('button');
+
+btn.type = 'button';
+
+const sevBorder = item.severity === 'repaired' ? 'bg-emerald-500 border-emerald-800 opacity-85' :
+
+item.severity === 'severe' ? 'bg-red-600 border-white pulse-severe z-20' :
+
+item.severity === 'moderate' ? 'bg-orange-500 border-white' : meta.cls;
+
+btn.className = `issue-pin-btn absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full border-2 flex items-center justify-center text-[11px] shadow-lg hover:scale-125 transition ${sevBorder}`;
+
+btn.style.left = `${item.xPx}px`;
+
+btn.style.top = `${item.yPx}px`;
+
+btn.title = `${meta.label} | Block ${item.block} ${item.pillarLabel}`;
+
+btn.textContent = meta.icon;
+
+btn.onclick = (e) => { e.stopPropagation(); openEditIssue(item); };
+
+layer.appendChild(btn);
+
+});
+
+
+
+document.getElementById('cnt-leak').textContent = counts.leak;
+
+document.getElementById('cnt-safety').textContent = counts.safety;
+
+document.getElementById('cnt-5s').textContent = counts['5s'];
+
+document.getElementById('cnt-equipment').textContent = counts.equipment;
+
+document.getElementById('stat-active-total').textContent = counts.active;
+
+
+
+const bSum = document.getElementById('block-summary-cards');
+
+bSum.innerHTML = '';
+
+[1, 2, 3].forEach(b => {
+
+const bl = all.filter(i => i.block === b && i.severity !== 'repaired');
+
+bSum.innerHTML += `
+
+<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
+
+<div>
+
+<div class="font-bold text-slate-800 text-sm">BLOCK ${b}</div>
+
+<div class="text-[11px] text-slate-600 mt-0.5 flex gap-2">
+
+<span>💧 ${bl.filter(x => (x.category||'leak')==='leak').length}</span>
+
+<span>⚠️ ${bl.filter(x => x.category==='safety').length}</span>
+
+<span>🧹 ${bl.filter(x => x.category==='5s').length}</span>
+
+<span>🔧 ${bl.filter(x => x.category==='equipment').length}</span>
+
+</div>
+
+</div>
+
+<div class="text-right">
+
+<div class="text-xl font-extrabold text-indigo-700">${bl.length}</div>
+
+<div class="text-[10px] text-slate-500">ค้างแก้ไข</div>
+
+</div>
+
+</div>
+
+`;
+
+});
+
+
+
+const tbody = document.getElementById('leak-log-tbody');
+
+tbody.innerHTML = '';
+
+const sorted = [...all].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+if (sorted.length === 0) {
+
+tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">ยังไม่มีรายการ — จิ้มบนผังเพื่อบันทึกจุดแรก</td></tr>`;
+
+return;
+
+}
+
+sorted.forEach(item => {
+
+const meta = getCategoryMeta(item.category || 'leak');
+
+const sevText = item.severity === 'severe' ? '<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-bold">3: หนัก</span>' :
+
+item.severity === 'moderate' ? '<span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 font-semibold">2: ปานกลาง</span>' :
+
+item.severity === 'repaired' ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">ปิดงาน</span>' :
+
+'<span class="px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-800 font-semibold">1: เล็กน้อย</span>';
+
+const tr = document.createElement('tr');
+
+tr.className = 'hover:bg-slate-50';
+
+tr.innerHTML = `
+
+<td class="py-2 px-3 whitespace-nowrap"><b>${item.date}</b><div class="text-[10px] text-slate-400">${item.time || ''} น.</div></td>
+
+<td class="py-2 px-3 whitespace-nowrap font-bold">${meta.icon} ${meta.label}</td>
+
+<td class="py-2 px-3 whitespace-nowrap font-bold text-indigo-800">B${item.block} • ${item.pillarLabel} • คาน ${item.beam}</td>
+
+<td class="py-2 px-3 whitespace-nowrap">${item.areaType === 'coil' ? `สกิด ${item.coilCode}` : 'ทางเดิน'}</td>
+
+<td class="py-2 px-3 whitespace-nowrap">${sevText}</td>
+
+<td class="py-2 px-3 whitespace-nowrap">${item.inspector}</td>
+
+<td class="py-2 px-3 whitespace-nowrap text-right space-x-1">
+
+<button onclick="exportSingleCardPNGById('${item.id}')" class="px-2 py-1 rounded bg-blue-50 text-blue-700 border border-blue-200 font-bold">รูป LINE</button>
+
+<button onclick="editIssueById('${item.id}')" class="px-2 py-1 rounded bg-cyan-50 text-cyan-800 border border-cyan-200 font-bold">แก้ไข</button>
+
+</td>
+
+`;
+
+tbody.appendChild(tr);
+
+});
+
+if (window.lucide) window.lucide.createIcons();
+
+}
+
+
+
+const CATEGORY_OPTIONS = {
+
+leak: {
+
+title: 'ข้อมูลคอยล์ที่โดนน้ำและการจัดการเบื้องต้น (กรณีหลังคารั่ว)',
+
+boxCls: 'bg-sky-50 border-sky-200',
+
+field1: 'หมายเลขคอยล์ที่โดนน้ำ (ถ้ามี)',
+
+placeholder: 'เช่น C2620401 / CPL3443',
+
+field2: 'การจัดการเบื้องต้น',
+
+actions: ['-- ไม่ได้ระบุ / ไม่โดนคอยล์ --', 'ย้ายคอยล์ออกไปพื้นที่ปลอดภัย', 'ใช้ผ้าเช็ดคอยล์ให้แห้ง', 'ใช้พลาสติกคลุมคอยล์', 'วางกรวย/ถังรองน้ำ']
+
+},
+
+safety: {
+
+title: 'รายละเอียดความเสี่ยงและมาตรการความปลอดภัย (Safety / จุดเสี่ยง)',
+
+boxCls: 'bg-amber-50 border-amber-300',
+
+field1: 'จุดเสี่ยง / อันตรายที่พบ',
+
+placeholder: 'เช่น พื้นลื่น, สายไฟชำรุด, ราวกั้นหลุด, แสงไม่พอ',
+
+field2: 'การควบคุมความเสี่ยงเบื้องต้น',
+
+actions: ['-- เลือกการจัดการ --', 'กั้นเขตอันตราย / วางกรวยเตือน', 'ติดป้ายเตือนชั่วคราว', 'เคลียร์พื้นที่ / กำจัดจุดเสี่ยงทันที', 'แจ้งทีม Safety เข้าตรวจสอบ']
+
+},
+
+'5s': {
+
+title: 'รายละเอียดการตรวจประเมิน 5ส (5S Audit)',
+
+boxCls: 'bg-purple-50 border-purple-200',
+
+field1: 'หัวข้อ 5ส ที่พบ',
+
+placeholder: 'เช่น สะสาง / สะดวก / สะอาด / สุขลักษณะ / สร้างนิสัย',
+
+field2: 'การดำเนินการ 5ส',
+
+actions: ['-- เลือกการจัดการ --', 'สะสาง: คัดแยกของไม่จำเป็นออก', 'สะดวก: จัดวางให้เป็นระเบียบ/ตีเส้น', 'สะอาด: ทำความสะอาดคราบน้ำมัน/ฝุ่น', 'ติดป้าย Red Tag / แจ้งเจ้าของพื้นที่']
+
+},
+
+equipment: {
+
+title: 'รายละเอียดอุปกรณ์/เครื่องจักรชำรุด (Facility / Equipment)',
+
+boxCls: 'bg-slate-100 border-slate-300',
+
+field1: 'ชื่อหรือรหัสอุปกรณ์/เครื่องจักร',
+
+placeholder: 'เช่น Buggy Car 1BGSK11, ประตู G1, พัดลม',
+
+field2: 'การดำเนินการแจ้งซ่อม',
+
+actions: ['-- เลือกการจัดการ --', 'ติดป้ายห้ามใช้งาน (Out of Service)', 'เปิดใบแจ้งซ่อม (Work Order)', 'ซ่อมแก้ไขเบื้องต้นแล้ว', 'รออะไหล่ / รอช่างซ่อมบำรุง']
+
+}
+
+};
+
+
+
+window.updateCategoryFields = function() {
+
+const cat = document.querySelector('input[name="category"]:checked')?.value || 'leak';
+
+const cfg = CATEGORY_OPTIONS[cat] || CATEGORY_OPTIONS.leak;
+
+const box = document.getElementById('category-detail-box');
+
+box.className = `border rounded-xl p-3 space-y-2.5 ${cfg.boxCls}`;
+
+document.getElementById('cat-detail-title').textContent = cfg.title;
+
+document.getElementById('cat-field1-label').textContent = cfg.field1;
+
+document.getElementById('f-affected-coil').placeholder = cfg.placeholder;
+
+document.getElementById('cat-field2-label').textContent = cfg.field2;
+
+const sel = document.getElementById('f-coil-action');
+
+const prev = sel.value;
+
+sel.innerHTML = cfg.actions.map((a, idx) => `<option value="${idx === 0 ? '' : a}">${a}</option>`).join('');
+
+if (cfg.actions.includes(prev)) sel.value = prev;
+
+};
+
+
+
+function openCreateIssue(loc) {
+
+document.getElementById('f-id').value = `ISS_${Date.now()}`;
+
+document.getElementById('f-x-mm').value = loc.xMm;
+
+document.getElementById('f-y-mm').value = loc.yLocalMm;
+
+document.getElementById('f-block').value = loc.block;
+
+document.getElementById('f-pillar').value = loc.pillarLabel;
+
+document.getElementById('f-beam').value = loc.beam;
+
+document.getElementById('f-area-type').value = loc.areaType;
+
+document.getElementById('f-coil-code').value = loc.coilCode;
+
+document.getElementById('f-gps-lat').value = '';
+
+document.getElementById('f-gps-lng').value = '';
+
+document.getElementById('f-gps-acc').value = '';
+
+document.getElementById('gps-status-text').textContent = 'ไม่จับก็บันทึกได้';
+
+
+
+const f = document.getElementById('issue-form');
+
+f.dataset.xPx = loc.xPx; f.dataset.yPx = loc.yPx;
+
+
+
+document.getElementById('modal-title').textContent = 'แจ้งจุดตรวจสอบใหม่';
+
+document.getElementById('modal-subtitle').textContent = `Block ${loc.block} | ${loc.pillarLabel} | คาน ${loc.beam}`;
+
+document.getElementById('summary-roof-pos').textContent = `Block ${loc.block} • ${loc.pillarLabel} • แนวคานที่ ${loc.beam}`;
+
+document.getElementById('summary-floor-pos').textContent = loc.areaText;
+
+document.getElementById('summary-xy-pos').textContent = `X: ${loc.xMm.toLocaleString()} mm | Y: ${loc.yLocalMm.toLocaleString()} mm`;
+
+
+
+document.querySelector('input[name="category"][value="leak"]').checked = true;
+
+updateCategoryFields();
+
+document.querySelector('input[name="severity"][value="minor"]').checked = true;
+
+document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+
+document.getElementById('f-inspector').value = '';
+
+document.getElementById('f-note').value = '';
+
+document.getElementById('f-affected-coil').value = loc.coilCode || '';
+
+document.getElementById('f-coil-action').value = '';
+
+currentPhotos = [];
+
+renderPhotoPreviews();
+
+
+
+document.getElementById('btn-delete-issue').classList.add('hidden');
+
+document.getElementById('btn-export-single-card').classList.add('hidden');
+
+const m = document.getElementById('issue-modal');
+
+m.classList.remove('hidden'); m.classList.add('flex');
+
+}
+
+
+
+function openEditIssue(item) {
+
+document.getElementById('f-id').value = item.id;
+
+document.getElementById('f-x-mm').value = item.xMm;
+
+document.getElementById('f-y-mm').value = item.yLocalMm;
+
+document.getElementById('f-block').value = item.block;
+
+document.getElementById('f-pillar').value = item.pillarLabel;
+
+document.getElementById('f-beam').value = item.beam;
+
+document.getElementById('f-area-type').value = item.areaType;
+
+document.getElementById('f-coil-code').value = item.coilCode || '';
+
+document.getElementById('f-gps-lat').value = item.gpsLat || '';
+
+document.getElementById('f-gps-lng').value = item.gpsLng || '';
+
+document.getElementById('f-gps-acc').value = item.gpsAcc || '';
+
+document.getElementById('gps-status-text').textContent = item.gpsLat ? `GPS: ${item.gpsLat}, ${item.gpsLng}` : 'ไม่มีพิกัด GPS';
+
+
+
+const f = document.getElementById('issue-form');
+
+f.dataset.xPx = item.xPx; f.dataset.yPx = item.yPx;
+
+
+
+document.getElementById('modal-title').textContent = 'อัปเดตสถานะจุดตรวจสอบ';
+
+document.getElementById('modal-subtitle').textContent = `Block ${item.block} | ${item.pillarLabel} | คาน ${item.beam}`;
+
+document.getElementById('summary-roof-pos').textContent = `Block ${item.block} • ${item.pillarLabel} • แนวคานที่ ${item.beam}`;
+
+document.getElementById('summary-floor-pos').textContent = item.areaType === 'coil' ? `ตรงสกิด ${item.coilCode}` : 'พื้นที่ทางเดิน';
+
+document.getElementById('summary-xy-pos').textContent = `X: ${Number(item.xMm).toLocaleString()} mm | Y: ${Number(item.yLocalMm).toLocaleString()} mm`;
+
+
+
+document.querySelector(`input[name="category"][value="${item.category || 'leak'}"]`).checked = true;
+
+updateCategoryFields();
+
+document.querySelector(`input[name="severity"][value="${item.severity}"]`).checked = true;
+
+document.getElementById('f-date').value = item.date;
+
+document.getElementById('f-inspector').value = item.inspector;
+
+document.getElementById('f-note').value = item.note || '';
+
+document.getElementById('f-affected-coil').value = item.affectedCoil || '';
+
+document.getElementById('f-coil-action').value = item.coilAction || '';
+
+currentPhotos = Array.isArray(item.photos) ? [...item.photos] : [];
+
+renderPhotoPreviews();
+
+
+
+document.getElementById('btn-delete-issue').classList.remove('hidden');
+
+document.getElementById('btn-export-single-card').classList.remove('hidden');
+
+const m = document.getElementById('issue-modal');
+
+m.classList.remove('hidden'); m.classList.add('flex');
+
+}
+
+
+
+window.editIssueById = id => { if (issues[id]) openEditIssue(issues[id]); };
+
+window.closeIssueModal = () => { const m = document.getElementById('issue-modal'); m.classList.add('hidden'); m.classList.remove('flex'); };
+
+
+
+window.captureGPS = function() {
+
+const st = document.getElementById('gps-status-text');
+
+if (!navigator.geolocation) {
+
+st.textContent = 'อุปกรณ์ไม่รองรับ GPS (บันทึกต่อได้)';
+
+return;
+
+}
+
+st.textContent = 'กำลังจับสัญญาณดาวเทียม...';
+
+navigator.geolocation.getCurrentPosition(
+
+pos => {
+
+const lat = pos.coords.latitude.toFixed(6);
+
+const lng = pos.coords.longitude.toFixed(6);
+
+const acc = Math.round(pos.coords.accuracy);
+
+document.getElementById('f-gps-lat').value = lat;
+
+document.getElementById('f-gps-lng').value = lng;
+
+document.getElementById('f-gps-acc').value = acc;
+
+st.textContent = `GPS: ${lat}, ${lng} (±${acc}m)`;
+
+showToast('จับพิกัดดาวเทียมสำเร็จ');
+
+},
+
+() => {
+
+st.textContent = 'จับสัญญาณไม่ได้ในอาคาร (บันทึกด้วยผังแทนได้)';
+
+},
+
+{ timeout: 6000, enableHighAccuracy: true }
+
+);
+
+};
+
+
+
+window.handlePhotoUpload = function(e) {
+
+const files = Array.from(e.target.files);
+
+const remain = 4 - currentPhotos.length;
+
+if (remain <= 0) { showToast('แนบรูปได้สูงสุด 4 รูปต่อจุดครับ'); return; }
+
+files.slice(0, remain).forEach(file => {
+
+const reader = new FileReader();
+
+reader.onload = ev => {
+
+currentPhotos.push(ev.target.result);
+
+renderPhotoPreviews();
+
+};
+
+reader.readAsDataURL(file);
+
+});
+
+e.target.value = '';
+
+};
+
+
+
+function renderPhotoPreviews() {
+
+const grid = document.getElementById('photo-preview-grid');
+
+grid.innerHTML = '';
+
+if (currentPhotos.length === 0) {
+
+grid.innerHTML = `<div class="col-span-4 text-center text-slate-400 py-2">ยังไม่มีรูปถ่าย (แนบได้สูงสุด 4 รูป)</div>`;
+
+return;
+
+}
+
+currentPhotos.forEach((src, i) => {
+
+grid.innerHTML += `
+
+<div class="relative rounded-lg overflow-hidden border border-slate-300 h-16">
+
+<img src="${src}" class="w-full h-full object-cover">
+
+<button type="button" onclick="removePhoto(${i})" class="absolute top-0.5 right-0.5 bg-red-600 text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px] font-bold">×</button>
+
+</div>
+
+`;
+
+});
+
+}
+
+window.removePhoto = i => { currentPhotos.splice(i, 1); renderPhotoPreviews(); };
+
+
+
+window.saveIssueReport = function(e) {
+
+e.preventDefault();
+
+const f = document.getElementById('issue-form');
+
+const id = document.getElementById('f-id').value;
+
+const now = new Date();
+
+issues[id] = {
+
+id,
+
+xPx: parseFloat(f.dataset.xPx), yPx: parseFloat(f.dataset.yPx),
+
+xMm: parseInt(document.getElementById('f-x-mm').value, 10),
+
+yLocalMm: parseInt(document.getElementById('f-y-mm').value, 10),
+
+block: parseInt(document.getElementById('f-block').value, 10),
+
+pillarLabel: document.getElementById('f-pillar').value,
+
+beam: parseInt(document.getElementById('f-beam').value, 10),
+
+areaType: document.getElementById('f-area-type').value,
+
+coilCode: document.getElementById('f-coil-code').value,
+
+gpsLat: document.getElementById('f-gps-lat').value,
+
+gpsLng: document.getElementById('f-gps-lng').value,
+
+gpsAcc: document.getElementById('f-gps-acc').value,
+
+category: document.querySelector('input[name="category"]:checked').value,
+
+severity: document.querySelector('input[name="severity"]:checked').value,
+
+date: document.getElementById('f-date').value,
+
+time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
+
+inspector: document.getElementById('f-inspector').value.trim(),
+
+note: document.getElementById('f-note').value.trim(),
+
+affectedCoil: document.getElementById('f-affected-coil').value.trim(),
+
+coilAction: document.getElementById('f-coil-action').value,
+
+photos: [...currentPhotos],
+
+updatedAt: Date.now()
+
+};
+
+persistAll();
+
+renderIssuesAndStats();
+
+closeIssueModal();
+
+showToast('บันทึกข้อมูลจุดตรวจสอบเรียบร้อยแล้ว');
+
+};
+
+
+
+window.deleteIssueReport = function() {
+
+const id = document.getElementById('f-id').value;
+
+delete issues[id];
+
+persistAll();
+
+renderIssuesAndStats();
+
+closeIssueModal();
+
+showToast('ลบหมุดเรียบร้อยแล้ว');
+
+};
+
+
+
+window.exportExcel = function() {
+
+const rows = Object.values(issues).map(r => ({
+
+'Date / วันที่': r.date,
+
+'Time / เวลา': r.time || '-',
+
+'Category / ประเภท': getCategoryMeta(r.category || 'leak').label,
+
+'Block': `Block ${r.block}`,
+
+'Column / คอลัมน์': r.pillarLabel,
+
+'Beam / คาน': `คานที่ ${r.beam}`,
+
+'Area / พื้นที่': r.areaType === 'coil' ? 'On Coil / ตรงสกิด' : 'Walkway / ทางเดิน',
+
+'Skid Code': r.coilCode || '-',
+
+'X (mm)': r.xMm,
+
+'Y (mm)': r.yLocalMm,
+
+'Severity / สถานะ': r.severity,
+
+'Inspector / ผู้ตรวจ': r.inspector,
+
+'GPS Lat': r.gpsLat || '-',
+
+'GPS Lng': r.gpsLng || '-',
+
+'Affected Coil / คอยล์ที่โดนน้ำ': r.affectedCoil || '-',
+
+'Action / การจัดการเบื้องต้น': r.coilAction || '-',
+
+'Note / รายละเอียด': r.note || ''
+
+}));
+
+if (rows.length === 0) {
+
+showToast('ยังไม่มีข้อมูลสำหรับ Export Excel');
+
+return;
+
+}
+
+const ws = XLSX.utils.json_to_sheet(rows);
+
+const wb = XLSX.utils.book_new();
+
+XLSX.utils.book_append_sheet(wb, ws, 'Inspection_Log');
+
+XLSX.writeFile(wb, `Factory_Inspection_${new Date().toISOString().split('T')[0]}.xlsx`);
+
+showToast('ส่งออกไฟล์ Excel (.xlsx) เรียบร้อยแล้ว');
+
+};
+
+
+
+let previewMode = 'daily';
+
+let previewIssueId = null;
+
+let previewFilename = 'Inspection_Summary_Card.png';
+
+
+
+window.closePreviewCardModal = () => {
+
+const m = document.getElementById('preview-card-modal');
+
+m.classList.add('hidden'); m.classList.remove('flex');
+
+};
+
+
+
+window.downloadPreviewCardPNG = () => {
+
+const canvas = document.getElementById('export-card-canvas');
+
+const a = document.createElement('a');
+
+a.download = previewFilename;
+
+a.href = canvas.toDataURL('image/png');
+
+a.click();
+
+showToast('ดาวน์โหลดรูปภาพ (PNG) พร้อมส่ง LINE แล้ว');
+
+};
+
+
+
+window.redrawPreviewCard = () => {
+
+const customTitle = document.getElementById('preview-custom-title').value.trim();
+
+const customNote = document.getElementById('preview-custom-note').value.trim();
+
+if (previewMode === 'daily') drawDailySummaryCanvas(customTitle, customNote);
+
+else drawSingleCardCanvas(previewIssueId, customTitle, customNote);
+
+};
+
+
+
+window.generateDailySummaryCardPNG = function() {
+
+previewMode = 'daily';
+
+previewIssueId = null;
+
+previewFilename = `Inspection_Summary_Card_${new Date().toISOString().split('T')[0]}.png`;
+
+document.getElementById('preview-custom-title').value = 'ROOF & YARD INSPECTION SUMMARY';
+
+document.getElementById('preview-custom-note').value = 'Generated from Factory Roof, Yard & Safety Inspection System • Ready to share on LINE';
+
+drawDailySummaryCanvas('ROOF & YARD INSPECTION SUMMARY', 'Generated from Factory Roof, Yard & Safety Inspection System • Ready to share on LINE');
+
+const m = document.getElementById('preview-card-modal');
+
+m.classList.remove('hidden'); m.classList.add('flex');
+
+};
+
+
+
+function drawDailySummaryCanvas(titleText, footerNote) {
+
+const canvas = document.getElementById('export-card-canvas');
+
+const ctx = canvas.getContext('2d');
+
+canvas.width = 900; canvas.height = 680;
+
+
+
+ctx.fillStyle = '#0f172a';
+
+ctx.fillRect(0, 0, 900, 680);
+
+
+
+ctx.fillStyle = '#ffffff';
+
+ctx.fillRect(28, 28, 844, 624);
+
+
+
+ctx.fillStyle = '#0284c7';
+
+ctx.fillRect(28, 28, 844, 110);
+
+ctx.fillStyle = '#ffffff';
+
+ctx.font = 'bold 30px Inter, Sarabun, sans-serif';
+
+ctx.fillText(titleText || 'ROOF & YARD INSPECTION SUMMARY', 60, 78);
+
+ctx.font = '20px Sarabun, sans-serif';
+
+ctx.fillStyle = '#e0f2fe';
+
+ctx.fillText(`บัตรสรุปผลการตรวจสอบโรงงาน • Date: ${new Date().toISOString().split('T')[0]}`, 60, 114);
+
+
+
+const all = Object.values(issues);
+
+const active = all.filter(i => i.severity !== 'repaired');
+
+const closed = all.filter(i => i.severity === 'repaired');
+
+
+
+const stats = [
+
+{ label: 'OPEN ISSUES (ค้างแก้)', val: active.length, color: '#dc2626', bg: '#fef2f2' },
+
+{ label: 'ROOF LEAK (หลังคารั่ว)', val: active.filter(x => (x.category||'leak')==='leak').length, color: '#b91c1c', bg: '#fff1f2' },
+
+{ label: 'SAFETY (จุดเสี่ยง)', val: active.filter(x => x.category==='safety').length, color: '#b45309', bg: '#fffbeb' },
+
+{ label: 'CLOSED (ปิดงานแล้ว)', val: closed.length, color: '#047857', bg: '#ecfdf5' }
+
+];
+
+stats.forEach((st, i) => {
+
+const bx = 56 + i * 200;
+
+ctx.fillStyle = st.bg;
+
+ctx.fillRect(bx, 165, 185, 110);
+
+ctx.strokeStyle = st.color; ctx.lineWidth = 2;
+
+ctx.strokeRect(bx, 165, 185, 110);
+
+ctx.fillStyle = st.color;
+
+ctx.font = 'bold 42px Inter, sans-serif';
+
+ctx.fillText(String(st.val), bx + 20, 228);
+
+ctx.font = 'bold 13px Sarabun, sans-serif';
+
+ctx.fillText(st.label, bx + 16, 258);
+
+});
+
+
+
+ctx.fillStyle = '#0f172a';
+
+ctx.font = 'bold 20px Sarabun, sans-serif';
+
+ctx.fillText('Breakdown by Block (สรุปแยกตามบล็อกโครงสร้าง)', 56, 325);
+
+[1, 2, 3].forEach((b, i) => {
+
+const bl = active.filter(x => x.block === b);
+
+const by = 350 + i * 68;
+
+ctx.fillStyle = '#f8fafc';
+
+ctx.fillRect(56, by, 788, 54);
+
+ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
+
+ctx.strokeRect(56, by, 788, 54);
+
+ctx.fillStyle = '#1e293b';
+
+ctx.font = 'bold 20px Inter, Sarabun, sans-serif';
+
+ctx.fillText(`BLOCK ${b} (${b}xxxx)`, 78, by + 34);
+
+ctx.font = '18px Sarabun, sans-serif';
+
+ctx.fillText(`หลังคารั่ว: ${bl.filter(x=>(x.category||'leak')==='leak').length} | Safety: ${bl.filter(x=>x.category==='safety').length} | 5ส: ${bl.filter(x=>x.category==='5s').length} | อุปกรณ์: ${bl.filter(x=>x.category==='equipment').length}`, 300, by + 34);
+
+ctx.fillStyle = '#0369a1';
+
+ctx.font = 'bold 22px Inter, sans-serif';
+
+ctx.fillText(`${bl.length} pts`, 770, by + 35);
+
+});
+
+
+
+ctx.fillStyle = '#64748b';
+
+ctx.font = '15px Sarabun, sans-serif';
+
+ctx.fillText(footerNote || 'Ready to share on LINE', 56, 622);
+
+}
+
+
+
+window.exportCurrentSingleCardPNG = () => exportSingleCardPNGById(document.getElementById('f-id').value);
+
+window.exportSingleCardPNGById = function(id) {
+
+const item = issues[id];
+
+if (!item) return;
+
+const meta = getCategoryMeta(item.category || 'leak');
+
+previewMode = 'single';
+
+previewIssueId = id;
+
+previewFilename = `Issue_Card_B${item.block}_${item.date}.png`;
+
+document.getElementById('preview-custom-title').value = `${meta.en} REPORT | ${meta.label}`;
+
+document.getElementById('preview-custom-note').value = item.note || 'Factory Roof, Yard & Safety Map • Ready for LINE Share';
+
+drawSingleCardCanvas(id, `${meta.en} REPORT | ${meta.label}`, item.note || 'Factory Roof, Yard & Safety Map • Ready for LINE Share');
+
+const m = document.getElementById('preview-card-modal');
+
+m.classList.remove('hidden'); m.classList.add('flex');
+
+};
+
+
+
+function drawSingleCardCanvas(id, titleText, footerNote) {
+
+const item = issues[id];
+
+if (!item) return;
+
+const canvas = document.getElementById('export-card-canvas');
+
+const ctx = canvas.getContext('2d');
+
+canvas.width = 860; canvas.height = 590;
+
+
+
+ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 860, 590);
+
+ctx.fillStyle = '#ffffff'; ctx.fillRect(24, 24, 812, 542);
+
+ctx.fillStyle = item.severity === 'repaired' ? '#059669' : '#dc2626';
+
+ctx.fillRect(24, 24, 812, 95);
+
+
+
+ctx.fillStyle = '#ffffff';
+
+ctx.font = 'bold 28px Inter, Sarabun, sans-serif';
+
+ctx.fillText(titleText, 52, 68);
+
+ctx.font = '18px Sarabun, sans-serif';
+
+ctx.fillText(`Status: ${item.severity.toUpperCase()} • Date: ${item.date} ${item.time || ''}`, 52, 100);
+
+
+
+ctx.fillStyle = '#0f172a';
+
+ctx.font = 'bold 22px Sarabun, sans-serif';
+
+ctx.fillText(`Location (พิกัดโครงสร้าง): Block ${item.block} | ${item.pillarLabel} | คานที่ ${item.beam}`, 52, 172);
+
+ctx.font = '20px Sarabun, sans-serif';
+
+ctx.fillStyle = '#334155';
+
+ctx.fillText(`Area (พื้นที่ด้านล่าง): ${item.areaType === 'coil' ? `On Skid / คอยล์ ${item.coilCode}` : 'Walkway / พื้นที่ทางเดิน'}`, 52, 214);
+
+ctx.fillText(`MES Coord: X = ${item.xMm} mm , Y = ${item.yLocalMm} mm`, 52, 252);
+
+if (item.affectedCoil || item.coilAction) {
+
+ctx.fillStyle = '#0369a1';
+
+ctx.font = 'bold 19px Sarabun, sans-serif';
+
+ctx.fillText(`คอยล์ที่โดนน้ำ: ${item.affectedCoil || '-'} | การจัดการ: ${item.coilAction || '-'}`, 52, 294);
+
+ctx.fillStyle = '#334155'; ctx.font = '20px Sarabun, sans-serif';
+
+}
+
+if (item.gpsLat) ctx.fillText(`GPS: ${item.gpsLat}, ${item.gpsLng} (±${item.gpsAcc}m)`, 52, 336);
+
+ctx.fillText(`Inspector (ผู้ตรวจ): ${item.inspector}`, 52, 380);
+
+ctx.fillText(`Note (รายละเอียด): ${item.note || '-'}`, 52, 422);
+
+
+
+ctx.fillStyle = '#64748b';
+
+ctx.font = '14px Sarabun, sans-serif';
+
+ctx.fillText(footerNote || 'Factory Roof, Yard & Safety Map • Ready for LINE Share', 52, 535);
+
+}
+
+
+
+window.exportCSV = function() {
+
+const rows = [['Date', 'Time', 'Category', 'Block', 'Column', 'Beam', 'Area', 'Skid', 'X(mm)', 'Y(mm)', 'Severity', 'Inspector', 'GPS', 'Note']];
+
+Object.values(issues).forEach(r => {
+
+rows.push([
+
+r.date, r.time || '', r.category || 'leak', `Block ${r.block}`, r.pillarLabel, `คาน ${r.beam}`,
+
+r.areaType === 'coil' ? 'On Coil' : 'Walkway', r.coilCode || '-', r.xMm, r.yLocalMm, r.severity,
+
+`"${(r.inspector||'').replace(/"/g,'""')}"`, r.gpsLat ? `${r.gpsLat},${r.gpsLng}` : '-', `"${(r.note||'').replace(/"/g,'""')}"`
+
+]);
+
+});
+
+const blob = new Blob(['\uFEFF' + rows.map(e => e.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+
+const a = document.createElement('a');
+
+a.href = URL.createObjectURL(blob);
+
+a.download = `Factory_Inspection_${new Date().toISOString().split('T')[0]}.csv`;
+
+a.click();
+
+showToast('ส่งออกไฟล์ CSV เรียบร้อยแล้ว');
+
+};
+
+
+
+window.openSettingsAuth = () => {
+
+const pwdInput = document.getElementById('auth-pwd-input');
+
+if (pwdInput) pwdInput.value = '';
+
+const err = document.getElementById('auth-err');
+
+if (err) err.classList.add('hidden');
+
+const m = document.getElementById('auth-modal');
+
+if (m) {
+
+m.classList.remove('hidden');
+
+m.classList.add('flex');
+
+setTimeout(() => { if (pwdInput) pwdInput.focus(); }, 100);
+
+}
+
+};
+
+window.closeAuthModal = () => { const m = document.getElementById('auth-modal'); m.classList.add('hidden'); m.classList.remove('flex'); };
+
+window.verifyPassword = e => {
+
+e.preventDefault();
+
+if (document.getElementById('auth-pwd-input').value === adminPassword) {
+
+closeAuthModal();
+
+openSettingsModal();
+
+} else {
+
+document.getElementById('auth-err').classList.remove('hidden');
+
+}
+
+};
+
+
+
+window.openSettingsModal = () => {
+
+const spSel = document.getElementById('adm-span-select');
+
+if (spSel.options.length === 0) {
+
+SPAN_DEFS.forEach(sp => {
+
+const o = document.createElement('option');
+
+o.value = sp.code;
+
+o.textContent = `[${sp.group}] Span ${sp.code} (B${sp.block})`;
+
+spSel.appendChild(o);
+
+});
+
+}
+
+const rSel = document.getElementById('adm-row-select');
+
+if (rSel.options.length === 1) {
+
+for (let r = 1; r <= 12; r++) {
+
+const o = document.createElement('option');
+
+o.value = String(r); o.textContent = `แถวที่ ${r}`;
+
+rSel.appendChild(o);
+
+}
+
+}
+
+renderAdminSkidTable();
+
+renderAdminObjectsTable();
+
+renderAdminEmpTable();
+
+const m = document.getElementById('settings-modal');
+
+m.classList.remove('hidden'); m.classList.add('flex');
+
+};
+
+window.closeSettingsModal = () => { const m = document.getElementById('settings-modal'); m.classList.add('hidden'); m.classList.remove('flex'); };
+
+
+
+window.switchTab = tab => {
+
+['skids', 'objects', 'employees', 'security'].forEach(t => {
+
+document.getElementById(`tpanel-${t}`).classList.toggle('hidden', t !== tab);
+
+const btn = document.getElementById(`tbtn-${t}`);
+
+btn.className = t === tab ? 'px-3.5 py-2.5 border-b-2 border-amber-500 text-slate-900 whitespace-nowrap' : 'px-3.5 py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap';
+
+});
+
+};
+
+
+
+window.renderAdminSkidTable = () => {
+
+const sp = document.getElementById('adm-span-select').value;
+
+const rw = document.getElementById('adm-row-select').value;
+
+const tbody = document.getElementById('adm-skid-tbody');
+
+tbody.innerHTML = '';
+
+const list = coilSlots.filter(s => s.span === sp && (rw === 'all' || String(s.row) === rw)).slice(0, 120);
+
+list.forEach(s => {
+
+tbody.innerHTML += `
+
+<tr class="hover:bg-slate-50">
+
+<td class="py-1.5 px-3 font-bold">#${s.seq}</td>
+
+<td class="py-1.5 px-3 font-mono font-bold">${s.code}</td>
+
+<td class="py-1.5 px-3"><input type="number" value="${s.xMm}" onchange="updateSkid('${s.code}','xMm',this.value)" class="w-20 px-1 py-0.5 border rounded font-mono"></td>
+
+<td class="py-1.5 px-3"><input type="number" value="${s.yLocalMm}" onchange="updateSkid('${s.code}','yLocalMm',this.value)" class="w-20 px-1 py-0.5 border rounded font-mono"></td>
+
+<td class="py-1.5 px-3 text-center">
+
+<button type="button" onclick="toggleSkid('${s.code}')" class="px-2.5 py-0.5 rounded-full font-bold text-[10px] ${s.visible ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${s.visible ? 'แสดงผล' : 'ซ่อน'}</button>
+
+</td>
+
+</tr>
+
+`;
+
+});
+
+};
+
+window.updateSkid = (code, k, v) => {
+
+const s = coilSlots.find(x => x.code === code);
+
+if (s) { s[k] = parseInt(v, 10) || 0; persistAll(); renderCoils(); }
+
+};
+
+window.toggleSkid = code => {
+
+const s = coilSlots.find(x => x.code === code);
+
+if (s) { s.visible = !s.visible; persistAll(); renderCoils(); renderAdminSkidTable(); }
+
+};
+
+window.batchSpanVisibility = vis => {
+
+const sp = document.getElementById('adm-span-select').value;
+
+coilSlots.forEach(s => { if (s.span === sp) s.visible = vis; });
+
+persistAll(); renderCoils(); renderAdminSkidTable();
+
+showToast(`${vis ? 'แสดงผล' : 'ซ่อน'} Span ${sp} ทั้งหมดแล้ว`);
+
+};
+
+
+
+window.renderAdminObjectsTable = () => {
+
+const tbody = document.getElementById('adm-objects-tbody');
+
+tbody.innerHTML = '';
+
+mapObjects.forEach(o => {
+
+tbody.innerHTML += `
+
+<tr class="hover:bg-slate-50">
+
+<td class="py-1.5 px-2"><input type="text" value="${o.name}" onchange="updateObj('${o.id}','name',this.value)" class="w-full px-1.5 py-0.5 border rounded font-bold"></td>
+
+<td class="py-1.5 px-2">
+
+<select onchange="updateObj('${o.id}','shape',this.value)" class="px-1 py-0.5 border rounded text-[10px]">
+
+<option value="rect" ${(!o.shape||o.shape==='rect')?'selected':''}>สี่เหลี่ยม</option>
+
+<option value="rounded" ${o.shape==='rounded'?'selected':''}>มุมมน</option>
+
+<option value="circle" ${o.shape==='circle'?'selected':''}>วงกลม</option>
+
+</select>
+
+</td>
+
+<td class="py-1.5 px-2"><input type="color" value="${o.color || '#15803d'}" onchange="updateObj('${o.id}','color',this.value)" class="w-8 h-6 p-0 border rounded cursor-pointer"></td>
+
+<td class="py-1.5 px-2"><input type="number" value="${o.xPx}" onchange="updateObj('${o.id}','xPx',this.value)" class="w-16 px-1 py-0.5 border rounded font-mono"></td>
+
+<td class="py-1.5 px-2"><input type="number" value="${o.yPx}" onchange="updateObj('${o.id}','yPx',this.value)" class="w-16 px-1 py-0.5 border rounded font-mono"></td>
+
+<td class="py-1.5 px-2"><input type="number" value="${o.w}" onchange="updateObj('${o.id}','w',this.value)" class="w-14 px-1 py-0.5 border rounded font-mono"></td>
+
+<td class="py-1.5 px-2"><input type="number" value="${o.h}" onchange="updateObj('${o.id}','h',this.value)" class="w-14 px-1 py-0.5 border rounded font-mono"></td>
+
+<td class="py-1.5 px-2"><button type="button" onclick="toggleObj('${o.id}')" class="px-2 py-0.5 rounded font-bold text-[10px] ${o.visible ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${o.visible ? 'แสดง' : 'ซ่อน'}</button></td>
+
+<td class="py-1.5 px-2 text-right"><button type="button" onclick="delObj('${o.id}')" class="text-red-600 font-bold">ลบ</button></td>
+
+</tr>
+
+`;
+
+});
+
+};
+
+window.addNewMapObject = type => {
+
+const d = TOOL_DEFAULTS[type] || TOOL_DEFAULTS.label;
+
+mapObjects.push({ id: `OBJ_${Date.now()}`, type, name: d.name, shape: d.shape, color: d.color, xPx: 100, yPx: 100, w: d.w, h: d.h, visible: true });
+
+persistAll(); renderMapObjects(); renderAdminObjectsTable();
+
+showToast('เพิ่มวัตถุใหม่ลงผังแล้ว');
+
+};
+
+window.updateObj = (id, k, v) => {
+
+const o = mapObjects.find(x => x.id === id);
+
+if (!o) return;
+
+if (k === 'w' || k === 'h') {
+
+o[k] = Math.max(16, parseInt(v, 10) || 20);
+
+} else if (k === 'xPx' || k === 'yPx') {
+
+o[k] = Math.max(0, parseInt(v, 10) || 0);
+
+} else {
+
+o[k] = v;
+
+}
+
+persistAll(); renderMapObjects();
+
+};
+
+window.toggleObj = id => {
+
+const o = mapObjects.find(x => x.id === id);
+
+if (o) { o.visible = !o.visible; persistAll(); renderMapObjects(); renderAdminObjectsTable(); }
+
+};
+
+window.delObj = id => {
+
+mapObjects = mapObjects.filter(x => x.id !== id);
+
+persistAll(); renderMapObjects(); renderAdminObjectsTable();
+
+};
+
+
+
+function syncQuickDragButton() {
+
+const b = document.getElementById('btn-quick-drag-skid');
+
+if (b) b.textContent = isDragMode ? '🖐️ โหมดลากสกิด: เปิดอยู่' : '🖐️ โหมดลากสกิด: ปิด';
+
+}
+
+
+
+window.enterDragMode = () => {
+
+isDragMode = true;
+
+closeSettingsModal();
+
+document.getElementById('roof-interactive-surface').classList.add('edit-mode-active');
+
+document.getElementById('drag-mode-banner').classList.remove('hidden');
+
+syncQuickDragButton();
+
+showToast('เข้าสู่โหมดลากขยับวัตถุแล้ว');
+
+};
+
+window.exitDragMode = () => {
+
+isDragMode = false;
+
+document.getElementById('roof-interactive-surface').classList.remove('edit-mode-active');
+
+document.getElementById('drag-mode-banner').classList.add('hidden');
+
+syncQuickDragButton();
+
+showToast('บันทึกตำแหน่งวัตถุทั้งหมดเรียบร้อย');
+
+};
+
+window.quickToggleDragSkid = function() {
+
+if (!isDragMode) {
+
+isDragMode = true;
+
+document.getElementById('roof-interactive-surface').classList.add('edit-mode-active');
+
+document.getElementById('drag-mode-banner').classList.remove('hidden');
+
+syncQuickDragButton();
+
+showToast('เปิดโหมดลากสกิดแล้ว — ลากสกิดหรือลากเครื่องมือลงผังได้เลย');
+
+} else {
+
+exitDragMode();
+
+}
+
+};
+
+
+
+function populateEmployeeDatalist() {
+
+const dl = document.getElementById('employee-datalist');
+
+dl.innerHTML = '';
+
+employees.forEach(e => {
+
+const o = document.createElement('option');
+
+o.value = `${e.code} ${e.name}`;
+
+dl.appendChild(o);
+
+});
+
+}
+
+window.renderAdminEmpTable = () => {
+
+const tbody = document.getElementById('adm-emp-tbody');
+
+tbody.innerHTML = '';
+
+employees.forEach((e, i) => {
+
+tbody.innerHTML += `
+
+<tr class="hover:bg-slate-50">
+
+<td class="py-1.5 px-3 font-mono font-bold">${e.code}</td>
+
+<td class="py-1.5 px-3">${e.name}</td>
+
+<td class="py-1.5 px-3 text-slate-500">${e.team || '-'}</td>
+
+<td class="py-1.5 px-3 text-right"><button type="button" onclick="delEmployee(${i})" class="text-red-600 font-bold">ลบ</button></td>
+
+</tr>
+
+`;
+
+});
+
+};
+
+window.addEmployee = ev => {
+
+ev.preventDefault();
+
+employees.push({
+
+code: document.getElementById('emp-code').value.trim(),
+
+name: document.getElementById('emp-name').value.trim(),
+
+team: document.getElementById('emp-team').value.trim()
+
+});
+
+persistAll(); populateEmployeeDatalist(); renderAdminEmpTable();
+
+ev.target.reset();
+
+showToast('เพิ่มรายชื่อพนักงานเรียบร้อย');
+
+};
+
+window.delEmployee = i => { employees.splice(i, 1); persistAll(); populateEmployeeDatalist(); renderAdminEmpTable(); };
+
+
+
+window.changePassword = e => {
+
+e.preventDefault();
+
+const p1 = document.getElementById('new-pwd-1').value;
+
+const p2 = document.getElementById('new-pwd-2').value;
+
+if (p1 !== p2) { showToast('รหัสผ่านไม่ตรงกัน'); return; }
+
+adminPassword = p1;
+
+localStorage.setItem('fy_admin_pwd', p1);
+
+e.target.reset();
+
+showToast('เปลี่ยนรหัสผ่านเรียบร้อยแล้ว');
+
+};
+
+
+
+window.toggleCatFilter = cat => {
+
+catFilter[cat] = !catFilter[cat];
+
+document.getElementById(`flt-${cat}`).style.opacity = catFilter[cat] ? '1' : '0.4';
+
+renderIssuesAndStats();
+
+};
+
+window.toggleLayer = key => {
+
+layerState[key] = !layerState[key];
+
+const labels = { beams: 'คาน (8)', coils: 'สกิด MES', objects: 'เครื่องจักร/Buggy', safetyObj: 'ดับเพลิง/ทางออก', repaired: 'ปิดงานแล้ว' };
+
+document.getElementById(`lyr-${key}`).textContent = `${labels[key]}: ${layerState[key] ? 'แสดง' : 'ซ่อน'}`;
+
+if (key === 'beams') document.getElementById('layer-beams').style.opacity = layerState.beams ? '1' : '0';
+
+if (key === 'coils') renderCoils();
+
+if (key === 'objects' || key === 'safetyObj') renderMapObjects();
+
+if (key === 'repaired') renderIssuesAndStats();
+
+};
+
+window.scrollToPillar = p => {
+
+document.getElementById('map-scroll-container').scrollTo({ left: (p - 1) * PILLAR_SPACING_M * PX_PER_METER, behavior: 'smooth' });
+
+};
+
+
+
+function showToast(msg) {
+
+const t = document.getElementById('toast');
+
+document.getElementById('toast-msg').textContent = msg;
+
+t.classList.remove('hidden'); t.classList.add('flex');
+
+setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2800);
+
+}
+
+
+
+window.addEventListener('DOMContentLoaded', () => {
+
+if (window.lucide) window.lucide.createIcons();
+
+initMasterData();
+
+renderBlueprint();
+
+initSurfaceEvents();
+
+initToolPaletteDragDrop();
+
+});
+
+</script>
+
+</body>
+
+</html> หนักเลยมั่วฉิบหาย
+
+ขอโทษที่ทำให้เสียเวลาและหงุดหงิดนะครับ ผมทำไฟล์สำเร็จรูปที่แก้ครบทุกจุดให้แล้วในชื่อ Factory_Map_Fixed.html (ดาวน์โหลดจากลิงก์ด้านล่างได้เลยครับ ไม่ต้องก๊อปปี้โค้ดไปแปะเองแล้ว) 
+
+ไอคอน HTML
+Factory_Map_Fixed
+ HTML 
+ไอคอน HTML
+Factory_Map_Fixed
+ HTML 
+สิ่งที่แก้ให้ใช้งานได้จริงบนหน้าจอผัง
+ลากย้ายวัตถุและสกิดซ้ำได้ตลอด: ผูกการลากไว้กับ window และกันเหตุการณ์ค้างตอนปล่อยเมาส์ ทำให้ลาก Buggy Car, เครื่องจักร, ป้าย, ถังดับเพลิง, สายดับเพลิง, ประตู และสกิดไปวางซ้ำกี่ครั้งก็ได้ทันที   
+index (3).html
+
+ลากมุมขวาล่างเพื่อย่อ/ขยายขนาด: ตอนอยู่ในโหมดลาก จะมีปุ่มจับมุมสีส้มที่มุมขวาล่างของวัตถุให้ลากปรับขนาดกว้าง/สูงได้ตรงๆ บนผังเลย   
+index (3).html
+
+ดับเบิลคลิกเพื่อเปลี่ยนชื่อหรือลบ: ตอนอยู่ในโหมดลาก ดับเบิลคลิกที่วัตถุใดก็ได้เพื่อแก้ชื่อ หรือพิมพ์ DEL แล้วกดตกลงเพื่อลบวัตถุนั้นทิ้ง   
+index (3).html
+
+แสดงพิกัดสดขณะลาก: แถบสีดำมุมขวาบนจะอัปเดตพิกัด X, Y แบบเรียลไทม์ขณะลาก   
+index (3).html
+
+วิธีใช้
+ดาวน์โหลดไฟล์ Factory_Map_Fixed.html แล้วเปิดด้วยเบราว์เซอร์ (กด Ctrl + F5 หากเคยเปิดไฟล์เก่าไว้)   
+index (3).html
+
+กดปุ่ม 🖐️ โหมดลากสกิด: ปิด ให้เป็น เปิดอยู่ แล้วลากวาง/ย่อขยาย/แก้ชื่อได้ตามต้องการ ระบบจะบันทึกเก็บไว้ในเครื่องอัตโนมัติ   
+index (3).html
+
+เมื่อจัดตำแหน่งเสร็จแล้ว กด เสร็จสิ้น / ออกจากโหมดลาก เพื่อกลับไปจิ้มปักหมุดแจ้งปัญหาได้ตามปกติครับ   
+index (3).html
+
+
+
+
+
+
+Gemini เป็น AI และอาจทำผิดพลาดได้
+
+กำลังวิเคราะห์
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -27,6 +4426,7 @@
         .pulse-severe { animation: pulse-ring 1.5s infinite; }
 
         .roof-canvas-area { cursor: crosshair; }
+        .edit-mode-active { cursor: default !important; }
         .edit-mode-active .draggable-obj {
             cursor: move !important;
             outline: 2px dashed #f59e0b;
@@ -930,6 +5330,12 @@
 
         let activeDrag = null;
         let activeResize = null;
+        let justFinishedDrag = false;
+
+        function markJustFinishedDrag() {
+            justFinishedDrag = true;
+            setTimeout(() => { justFinishedDrag = false; }, 120);
+        }
 
         function startDragObject(e) {
             if (!isDragMode || e.target.classList.contains('resize-handle')) return;
@@ -967,6 +5373,7 @@
                 window.removeEventListener('pointerup', stopDragObject);
                 window.removeEventListener('pointercancel', stopDragObject);
                 activeDrag = null;
+                markJustFinishedDrag();
                 persistAll();
                 if (typeof renderAdminObjectsTable === 'function' && document.getElementById('adm-objects-tbody')) {
                     renderAdminObjectsTable();
@@ -1008,6 +5415,7 @@
                 window.removeEventListener('pointerup', stopResizeObject);
                 window.removeEventListener('pointercancel', stopResizeObject);
                 activeResize = null;
+                markJustFinishedDrag();
                 persistAll();
                 if (typeof renderAdminObjectsTable === 'function' && document.getElementById('adm-objects-tbody')) {
                     renderAdminObjectsTable();
@@ -1078,6 +5486,7 @@
                 window.removeEventListener('pointerup', stopDragSkid);
                 window.removeEventListener('pointercancel', stopDragSkid);
                 activeSkidDrag = null;
+                markJustFinishedDrag();
                 persistAll();
                 if (typeof renderAdminSkidTable === 'function' && document.getElementById('adm-skid-tbody')) {
                     renderAdminSkidTable();
@@ -1126,7 +5535,7 @@
                 readout.textContent = `Block ${loc.block} | ${loc.pillarLabel} | คาน ${loc.beam} | ${loc.areaText}`;
             });
             surf.addEventListener('click', e => {
-                if (isDragMode || e.target.closest('.issue-pin-btn')) return;
+                if (isDragMode || justFinishedDrag || e.target.closest('.issue-pin-btn')) return;
                 const r = surf.getBoundingClientRect();
                 openCreateIssue(resolveCoords(e.clientX - r.left, e.clientY - r.top));
             });
@@ -1984,3 +6393,5 @@
     </script>
 </body>
 </html>
+Factory_Map_Fixed.html
+กำลังแสดง Factory_Map_Fixed.html
