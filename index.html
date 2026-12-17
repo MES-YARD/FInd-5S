@@ -983,14 +983,19 @@
         origY
     };
 
-    el.style.zIndex = '40';
-    window.addEventListener('mousemove', onDragSkid);
-    window.addEventListener('mouseup', stopDragSkid);
+    el.style.zIndex = '45';
+    if (el.setPointerCapture) {
+        try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    el.addEventListener('pointermove', onDragSkid);
+    el.addEventListener('pointerup', stopDragSkid);
+    el.addEventListener('pointercancel', stopDragSkid);
 }
 
 function onDragSkid(e) {
     if (!activeSkidDrag) return;
     e.preventDefault();
+    e.stopPropagation();
 
     const newX = Math.max(0, Math.min(3359, activeSkidDrag.origX + (e.clientX - activeSkidDrag.startX)));
     const newY = Math.max(0, Math.min(539, activeSkidDrag.origY + (e.clientY - activeSkidDrag.startY)));
@@ -1004,18 +1009,20 @@ function onDragSkid(e) {
     activeSkidDrag.skid.yLocalMm = Math.round(((newY - (block - 1) * 180) / PX_PER_METER) * MM_PER_METER);
 }
 
-function stopDragSkid() {
+function stopDragSkid(e) {
     if (activeSkidDrag) {
-        const movedCode = activeSkidDrag.skid.code;
-        const mx = activeSkidDrag.skid.xMm;
-        const my = activeSkidDrag.skid.yLocalMm;
-        activeSkidDrag.el.style.zIndex = '';
+        const { el, skid } = activeSkidDrag;
+        el.style.zIndex = '';
+        if (e && e.pointerId !== undefined && el.releasePointerCapture) {
+            try { el.releasePointerCapture(e.pointerId); } catch (err) {}
+        }
+        el.removeEventListener('pointermove', onDragSkid);
+        el.removeEventListener('pointerup', stopDragSkid);
+        el.removeEventListener('pointercancel', stopDragSkid);
         persistAll();
-        showToast(`ย้ายสกิด ${movedCode} สำเร็จ -> X:${mx} mm, Y:${my} mm`);
+        showToast(`ย้ายสกิด ${skid.code} สำเร็จ -> X:${skid.xMm} mm, Y:${skid.yLocalMm} mm`);
     }
     activeSkidDrag = null;
-    window.removeEventListener('mousemove', onDragSkid);
-    window.removeEventListener('mouseup', stopDragSkid);
 }
 
         // =========================================================================
