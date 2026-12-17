@@ -27,36 +27,78 @@
         .pulse-severe { animation: pulse-ring 1.5s infinite; }
 
         .roof-canvas-area { cursor: crosshair; }
-        .edit-mode-active .draggable-obj {
-            cursor: move !important;
-            outline: 2px dashed #f59e0b;
-            outline-offset: 2px;
+
+        /* Equipment objects are directly draggable unless locked */
+        .draggable-obj {
+            pointer-events: auto;
+            cursor: grab;
             touch-action: none;
             user-select: none;
-            z-index: 25;
+            transition: box-shadow 0.15s ease, outline-color 0.15s ease;
         }
-        .edit-mode-active .draggable-obj:hover {
-            outline: 2px solid #ea580c;
-            z-index: 40 !important;
+        .draggable-obj:hover {
+            outline: 2px dashed #f59e0b;
+            outline-offset: 2px;
+            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.22);
         }
+        .draggable-obj.is-selected {
+            outline: 2.5px solid #ea580c !important;
+            outline-offset: 2px;
+            box-shadow: 0 8px 20px rgba(234, 88, 12, 0.28);
+            z-index: 45 !important;
+        }
+        .draggable-obj.is-dragging {
+            cursor: grabbing !important;
+            outline: 2.5px solid #f59e0b !important;
+            outline-offset: 2px;
+            box-shadow: 0 12px 24px rgba(15, 23, 42, 0.35);
+            opacity: 0.92;
+            z-index: 60 !important;
+        }
+
+        /* When layout is locked, objects cannot be accidentally dragged */
+        .layout-locked .draggable-obj {
+            cursor: crosshair !important;
+            outline: none !important;
+            box-shadow: none;
+        }
+        .layout-locked .draggable-obj .resize-handle {
+            display: none !important;
+        }
+
+        /* Full edit mode highlights all editable objects & skids */
+        .edit-mode-active .draggable-obj {
+            outline: 1.5px dashed #f59e0b;
+            outline-offset: 1px;
+        }
+
+        /* Resize handle shown on selected object or in full edit mode */
         .resize-handle {
             display: none;
             position: absolute;
-            right: -3px;
-            bottom: -3px;
-            width: 12px;
-            height: 12px;
+            right: -5px;
+            bottom: -5px;
+            width: 14px;
+            height: 14px;
             background: #f59e0b;
-            border: 1.5px solid #ffffff;
-            border-radius: 3px;
+            border: 2px solid #ffffff;
+            border-radius: 4px;
             cursor: nwse-resize !important;
-            z-index: 60;
+            z-index: 65;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
         }
-        .edit-mode-active .draggable-obj .resize-handle {
+        .draggable-obj.is-selected .resize-handle,
+        .edit-mode-active .draggable-obj:hover .resize-handle {
             display: block;
         }
+
+        /* Skids: interactive in edit mode */
+        .draggable-skid {
+            pointer-events: auto;
+            transition: transform 0.1s ease;
+        }
         .edit-mode-active .draggable-skid {
-            cursor: move !important;
+            cursor: grab !important;
             touch-action: none;
             user-select: none;
             outline: 1.5px dashed #0284c7;
@@ -66,6 +108,32 @@
             outline: 2px solid #0369a1;
             z-index: 45 !important;
             transform: translate(-50%, -50%) scale(1.45);
+        }
+        .draggable-skid.is-dragging {
+            cursor: grabbing !important;
+            transform: translate(-50%, -50%) scale(1.6) !important;
+            z-index: 60 !important;
+            outline: 2px solid #0284c7 !important;
+        }
+
+        /* Issue Pins */
+        .issue-pin-btn {
+            pointer-events: auto;
+        }
+        .edit-mode-active .issue-pin-btn {
+            cursor: grab !important;
+            touch-action: none;
+        }
+        .issue-pin-btn.is-dragging {
+            cursor: grabbing !important;
+            transform: translate(-50%, -50%) scale(1.3) !important;
+            z-index: 65 !important;
+        }
+
+        /* Live floating coordinate badge while dragging */
+        #drag-live-badge {
+            pointer-events: none;
+            transform: translate(-50%, -100%);
         }
     </style>
 </head>
@@ -82,10 +150,10 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <h1 class="text-sm md:text-lg font-extrabold tracking-tight">Factory Roof, Yard & Safety Map</h1>
                         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Live Sync
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Live Auto-Save
                         </span>
                     </div>
-                    <p class="text-[11px] text-slate-400">3 Blocks • คอลัมน์ 1–56 (560m) • คาน 8 แนว • 21 Span (12×30 สกิด) • ระบบแจ้งซ่อม / Safety / 5ส</p>
+                    <p class="text-[11px] text-slate-400">3 Blocks • คอลัมน์ 1–56 (560m) • คาน 8 แนว • 21 Span (12×30 สกิด) • คลิกลากย้ายอุปกรณ์ได้ทันที</p>
                 </div>
             </div>
 
@@ -113,7 +181,7 @@
     <!-- MAIN CONTENT -->
     <main class="flex-1 max-w-[1720px] w-full mx-auto p-3 md:p-4 space-y-3.5">
 
-        <!-- FILTER & KPI BAR -->
+        <!-- FILTER & LAYER BAR -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-1.5 text-xs">
                 <span class="font-bold text-slate-700 mr-1 flex items-center gap-1"><i data-lucide="filter" class="w-3.5 h-3.5"></i> ตัวกรองหมุด:</span>
@@ -140,41 +208,41 @@
             </div>
         </div>
 
-        <!-- Edit Mode Banner & Floating Tool Palette -->
+        <!-- FULL EDIT MODE BANNER & TOOL PALETTE -->
         <div id="drag-mode-banner" class="hidden bg-amber-50 border border-amber-400 text-amber-950 rounded-2xl p-3 space-y-2.5 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs md:text-sm font-semibold">
                 <div class="flex items-center gap-2">
                     <i data-lucide="move" class="w-4 h-4 text-amber-700"></i>
-                    <span>โหมดจัดวาง (Drag & Drop): <b>ลากเครื่องมือด้านล่างไปปล่อยบนแผนผัง</b> หรือ <b>ลากวัตถุ/สกิดที่มีอยู่บนผัง</b> เพื่อย้ายตำแหน่งได้เลย</span>
+                    <span>โหมดจัดวางเต็มรูปแบบ: <b>ลากย้ายอุปกรณ์ / สกิด / หมุดปัญหา</b> บนผัง หรือ <b>ลาก/คลิกเครื่องมือด้านล่าง</b> เพื่อวางเพิ่มได้ทันที (พิกัด X, Y อัปเดตอัตโนมัติ)</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button type="button" onclick="openSettingsModal()" class="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold hover:bg-amber-400">เปิดตารางตั้งค่าละเอียด</button>
-                    <button type="button" onclick="exitDragMode()" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">เสร็จสิ้น / ออกจากโหมดลาก</button>
+                    <button type="button" onclick="openSettingsAuth()" class="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold hover:bg-amber-400">ตารางตั้งค่าละเอียด</button>
+                    <button type="button" onclick="exitDragMode()" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">เสร็จสิ้น / ปิดแถบเครื่องมือ</button>
                 </div>
             </div>
 
             <div class="bg-white/90 border border-amber-200 rounded-xl p-2.5">
-                <div class="text-[11px] font-bold text-slate-600 mb-2">กล่องเครื่องมือ (กดค้างแล้วลากไปวางบนแผนผัง):</div>
+                <div class="text-[11px] font-bold text-slate-600 mb-2">กล่องเครื่องมือ (กดค้างแล้วลากไปวางบนแผนผัง หรือ <b>คลิก 1 ครั้ง</b> เพื่อวางกลางหน้าจอแล้วลากจัดตำแหน่ง):</div>
                 <div id="tool-palette" class="flex flex-wrap gap-2 text-xs">
-                    <div draggable="true" data-tool-type="buggy" class="palette-tool cursor-grab active:cursor-grabbing px-3 py-1.5 rounded-lg bg-red-100 border-2 border-red-500 text-red-900 font-bold select-none flex items-center gap-1.5 shadow-xs">
+                    <div draggable="true" data-tool-type="buggy" onclick="quickDropTool('buggy')" class="palette-tool cursor-grab active:cursor-grabbing px-3 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 border-2 border-red-500 text-red-900 font-bold select-none flex items-center gap-1.5 shadow-xs transition">
                         <span>🚜</span><span>ราง Buggy Car</span>
                     </div>
-                    <div draggable="true" data-tool-type="machine" class="palette-tool cursor-grab active:cursor-grabbing px-3 py-1.5 rounded-lg bg-indigo-100 border-2 border-indigo-500 text-indigo-900 font-bold select-none flex items-center gap-1.5 shadow-xs">
+                    <div draggable="true" data-tool-type="machine" onclick="quickDropTool('machine')" class="palette-tool cursor-grab active:cursor-grabbing px-3 py-1.5 rounded-lg bg-indigo-100 hover:bg-indigo-200 border-2 border-indigo-500 text-indigo-900 font-bold select-none flex items-center gap-1.5 shadow-xs transition">
                         <span>⚙️</span><span>เครื่องจักร / ห้อง</span>
                     </div>
-                    <div draggable="true" data-tool-type="label" class="palette-tool cursor-grab active:cursor-grabbing px-3 py-1.5 rounded-lg bg-emerald-700 border-2 border-emerald-900 text-white font-bold select-none flex items-center gap-1.5 shadow-xs">
+                    <div draggable="true" data-tool-type="label" onclick="quickDropTool('label')" class="palette-tool cursor-grab active:cursor-grabbing px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 border-2 border-emerald-900 text-white font-bold select-none flex items-center gap-1.5 shadow-xs transition">
                         <span>🏷️</span><span>ป้ายโซน / ถนน</span>
                     </div>
-                    <div draggable="true" data-tool-type="extinguisher" class="palette-tool cursor-grab active:cursor-grabbing px-3 py-1.5 rounded-lg bg-rose-600 border-2 border-rose-800 text-white font-bold select-none flex items-center gap-1.5 shadow-xs">
+                    <div draggable="true" data-tool-type="extinguisher" onclick="quickDropTool('extinguisher')" class="palette-tool cursor-grab active:cursor-grabbing px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 border-2 border-rose-800 text-white font-bold select-none flex items-center gap-1.5 shadow-xs transition">
                         <span>🧯</span><span>ถังดับเพลิง (FE)</span>
                     </div>
-                    <div draggable="true" data-tool-type="hose" class="palette-tool cursor-grab active:cursor-grabbing px-3 py-1.5 rounded-lg bg-red-700 border-2 border-red-900 text-white font-bold select-none flex items-center gap-1.5 shadow-xs">
+                    <div draggable="true" data-tool-type="hose" onclick="quickDropTool('hose')" class="palette-tool cursor-grab active:cursor-grabbing px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 border-2 border-red-900 text-white font-bold select-none flex items-center gap-1.5 shadow-xs transition">
                         <span>🚒</span><span>สายดับเพลิง (FH)</span>
                     </div>
-                    <div draggable="true" data-tool-type="exit" class="palette-tool cursor-grab active:cursor-grabbing px-3 py-1.5 rounded-lg bg-emerald-600 border-2 border-emerald-800 text-white font-bold select-none flex items-center gap-1.5 shadow-xs">
+                    <div draggable="true" data-tool-type="exit" onclick="quickDropTool('exit')" class="palette-tool cursor-grab active:cursor-grabbing px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 border-2 border-emerald-800 text-white font-bold select-none flex items-center gap-1.5 shadow-xs transition">
                         <span>🚪</span><span>ประตูหนีไฟ (EXIT)</span>
                     </div>
-                    <div draggable="true" data-tool-type="gate" class="palette-tool cursor-grab active:cursor-grabbing px-3 py-1.5 rounded-lg bg-slate-700 border-2 border-slate-900 text-white font-bold select-none flex items-center gap-1.5 shadow-xs">
+                    <div draggable="true" data-tool-type="gate" onclick="quickDropTool('gate')" class="palette-tool cursor-grab active:cursor-grabbing px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 border-2 border-slate-900 text-white font-bold select-none flex items-center gap-1.5 shadow-xs transition">
                         <span>🚧</span><span>ประตูทางเข้า-ออก</span>
                     </div>
                 </div>
@@ -183,6 +251,7 @@
 
         <!-- INTERACTIVE FACTORY ROOF & YARD MAP -->
         <section class="bg-white rounded-2xl shadow-md border border-slate-300 overflow-hidden flex flex-col">
+            <!-- Map Top Control Bar -->
             <div class="bg-slate-100 border-b border-slate-300 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div class="flex flex-wrap items-center gap-1.5">
                     <span class="font-bold text-slate-700">ทางลัดคอลัมน์:</span>
@@ -190,16 +259,62 @@
                     <button onclick="scrollToPillar(15)" class="px-2 py-1 rounded-lg bg-white hover:bg-cyan-50 border border-slate-300 font-semibold text-slate-700">C15–28</button>
                     <button onclick="scrollToPillar(29)" class="px-2 py-1 rounded-lg bg-white hover:bg-cyan-50 border border-slate-300 font-semibold text-slate-700">C29–42 (Semi)</button>
                     <button onclick="scrollToPillar(43)" class="px-2 py-1 rounded-lg bg-white hover:bg-cyan-50 border border-slate-300 font-semibold text-slate-700">C43–56 (Product)</button>
-                    <button type="button" onclick="quickToggleDragSkid()" id="btn-quick-drag-skid" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 border border-amber-400 font-bold text-amber-950 ml-2">
-                        🖐️ โหมดลากสกิด: ปิด
+
+                    <span class="hidden sm:inline-block h-5 w-px bg-slate-300 mx-1"></span>
+
+                    <!-- Quick Layout Lock Toggle -->
+                    <button type="button" onclick="toggleLayoutLock()" id="btn-layout-lock" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 border border-emerald-400 font-bold text-emerald-950 flex items-center gap-1 transition" title="เปิดอยู่ = คลิกลากย้ายอุปกรณ์บนผังได้ทันที">
+                        🔓 ลากย้ายอุปกรณ์: พร้อมใช้งาน
+                    </button>
+
+                    <!-- Full Edit Mode Toggle (Skids + Pins + Tool Palette) -->
+                    <button type="button" onclick="quickToggleDragSkid()" id="btn-quick-drag-skid" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 border border-amber-400 font-bold text-amber-950 flex items-center gap-1 transition">
+                        🖐️ เพิ่มอุปกรณ์ / ลากสกิด: ปิด
                     </button>
                 </div>
                 <div id="live-cursor-readout" class="flex items-center gap-1.5 bg-slate-900 text-cyan-300 px-3 py-1 rounded-lg font-mono text-[11px] shadow-inner">
                     <i data-lucide="crosshair" class="w-3.5 h-3.5 text-cyan-400"></i>
-                    <span id="cursor-info-text">ชี้เมาส์หรือแตะบนแผนผังเพื่อดูพิกัด</span>
+                    <span id="cursor-info-text">คลิกลากอุปกรณ์เพื่อย้ายตำแหน่งได้ทันที • คลิกพื้นที่ว่างเพื่อปักหมุด</span>
                 </div>
             </div>
 
+            <!-- Selected Object Quick-Edit Floating Bar (Auto-updates X, Y, W, H on drag/resize!) -->
+            <div id="object-quick-bar" class="hidden bg-orange-50 border-b border-orange-300 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-md bg-orange-600 text-white font-bold text-[11px]">อุปกรณ์ที่เลือก</span>
+                    <input type="text" id="qb-name" oninput="quickUpdateSelected('name', this.value)" placeholder="ชื่ออุปกรณ์..." class="px-2 py-1 rounded-lg border border-orange-300 bg-white font-bold text-slate-800 w-44 outline-none focus:ring-2 focus:ring-orange-400">
+                    <select id="qb-shape" onchange="quickUpdateSelected('shape', this.value)" class="px-2 py-1 rounded-lg border border-orange-300 bg-white font-semibold text-slate-700">
+                        <option value="rect">สี่เหลี่ยม</option>
+                        <option value="rounded">มุมมน</option>
+                        <option value="circle">วงกลม</option>
+                    </select>
+                    <label class="flex items-center gap-1 bg-white px-2 py-0.5 rounded-lg border border-orange-300 cursor-pointer">
+                        <span class="text-[11px] font-semibold text-slate-600">สี:</span>
+                        <input type="color" id="qb-color" oninput="quickUpdateSelected('color', this.value)" class="w-6 h-5 p-0 border-0 bg-transparent cursor-pointer">
+                    </label>
+                    <div class="flex items-center gap-1.5 bg-slate-900 text-amber-300 px-2.5 py-1 rounded-lg font-mono text-[11px]">
+                        <span>X:<b id="qb-x">0</b></span>
+                        <span>Y:<b id="qb-y">0</b></span>
+                        <span class="text-slate-500">|</span>
+                        <span>กว้าง:<b id="qb-w">0</b></span>
+                        <span>สูง:<b id="qb-h">0</b></span>
+                        <span class="text-slate-400 text-[10px]">(ลากมุมขวาล่างเพื่อปรับขนาด / ปุ่มลูกศรขยับทีละ 1px)</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="reportIssueAtSelectedObj()" class="px-2.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold flex items-center gap-1">
+                        📍 ปักหมุดปัญหาที่นี่
+                    </button>
+                    <button type="button" onclick="deleteSelectedObj()" class="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-500 text-white font-bold flex items-center gap-1">
+                        🗑️ ลบ
+                    </button>
+                    <button type="button" onclick="deselectObject()" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold">
+                        ✕
+                    </button>
+                </div>
+            </div>
+
+            <!-- Scrollable Blueprint Map Container -->
             <div id="map-scroll-container" class="map-scroll overflow-x-auto overflow-y-hidden bg-slate-50 relative select-none">
                 <div id="blueprint-wrapper" class="relative" style="width: 3490px; height: 590px;">
                     <div class="sticky top-0 z-20 flex bg-slate-800 text-white border-b-2 border-slate-600 h-10">
@@ -237,13 +352,16 @@
                             </div>
                         </div>
 
+                        <!-- IMPORTANT: All overlay layer containers MUST use pointer-events-none so upper layers never block dragging/clicking lower objects! -->
                         <div id="roof-interactive-surface" class="roof-canvas-area relative flex-1 h-[540px] bg-white overflow-hidden">
                             <div id="layer-structure" class="absolute inset-0 pointer-events-none"></div>
                             <div id="layer-beams" class="absolute inset-0 pointer-events-none transition-opacity duration-200"></div>
-                            <div id="layer-objects" class="absolute inset-0 z-[5]"></div>
-                            <div id="layer-coils" class="absolute inset-0 z-[6] transition-opacity duration-200"></div>
-                            <div id="layer-safety" class="absolute inset-0 z-[8]"></div>
-                            <div id="layer-leaks" class="absolute inset-0 z-[15]"></div>
+                            <div id="layer-objects" class="absolute inset-0 z-[5] pointer-events-none"></div>
+                            <div id="layer-coils" class="absolute inset-0 z-[6] pointer-events-none transition-opacity duration-200"></div>
+                            <div id="layer-safety" class="absolute inset-0 z-[8] pointer-events-none"></div>
+                            <div id="layer-leaks" class="absolute inset-0 z-[15] pointer-events-none"></div>
+                            <!-- Live Floating Coordinate Tooltip during Drag/Resize -->
+                            <div id="drag-live-badge" class="hidden absolute z-[70] bg-slate-900/95 text-amber-300 border border-amber-400 px-2.5 py-1 rounded-lg shadow-xl font-mono text-[11px] whitespace-nowrap"></div>
                         </div>
                     </div>
                 </div>
@@ -633,11 +751,17 @@
     </div>
 
     <script>
+        /* =====================================================================
+         * CONSTANTS & MASTER DEFINITIONS
+         * ===================================================================== */
         const PX_PER_METER = 6;
         const MM_PER_METER = 1000;
         const PILLAR_COUNT = 56;
         const PILLAR_SPACING_M = 10;
         const BEAMS_PER_BLOCK = 8;
+        const SURFACE_WIDTH = 3360;
+        const SURFACE_HEIGHT = 540;
+        const DRAG_THRESHOLD_PX = 4;
 
         const SPAN_DEFS = [
             { code: '162', group: 'Material', block: 1, dir: 'ltr', startX: 21700, startY: 3850, activeRows: 4, activeCols: 11 },
@@ -664,8 +788,8 @@
         ];
 
         const TOOL_DEFAULTS = {
-            buggy: { name: 'Buggy Car ใหม่', shape: 'rect', color: '#fecaca', w: 30, h: 90 },
-            machine: { name: 'เครื่องจักร/ห้องใหม่', shape: 'rounded', color: '#c7d2fe', w: 70, h: 40 },
+            buggy: { name: 'Buggy Car ใหม่', shape: 'rect', color: '#fecaca', w: 32, h: 90 },
+            machine: { name: 'เครื่องจักร/ห้องใหม่', shape: 'rounded', color: '#c7d2fe', w: 74, h: 42 },
             label: { name: 'ป้ายโซน/ถนน', shape: 'rounded', color: '#15803d', w: 120, h: 24 },
             extinguisher: { name: 'FE-New', shape: 'circle', color: '#e11d48', w: 24, h: 24 },
             hose: { name: 'FH-New', shape: 'rect', color: '#b91c1c', w: 26, h: 24 },
@@ -673,17 +797,65 @@
             gate: { name: 'GATE', shape: 'rect', color: '#334155', w: 48, h: 22 }
         };
 
+        /* =====================================================================
+         * APPLICATION STATE
+         * ===================================================================== */
         let adminPassword = localStorage.getItem('fy_admin_pwd') || '1234';
         let layerState = { beams: true, coils: true, objects: true, safetyObj: true, repaired: true };
         let catFilter = { leak: true, safety: true, '5s': true, equipment: true };
-        let isDragMode = false;
-        let currentPhotos = [];
 
+        // Direct drag state: equipment objects can be dragged immediately unless locked
+        let isLayoutLocked = false;
+        let isDragMode = false; // Full edit mode (also unlocks skid/pin dragging + tool palette)
+        let selectedObjId = null;
+        let lastInteractionEndTime = 0;
+
+        let currentPhotos = [];
         let coilSlots = [];
         let mapObjects = [];
         let employees = [];
         let issues = {};
 
+        /* =====================================================================
+         * HELPERS
+         * ===================================================================== */
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getContrastTextColor(hex) {
+            if (!hex || hex[0] !== '#' || hex.length !== 7) return '#0f172a';
+            const r = parseInt(hex.slice(1, 3), 16);
+            const g = parseInt(hex.slice(3, 5), 16);
+            const b = parseInt(hex.slice(5, 7), 16);
+            const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+            return luminance < 0.55 ? '#ffffff' : '#0f172a';
+        }
+
+        function showDragBadge(xPx, yPx, text) {
+            const badge = document.getElementById('drag-live-badge');
+            if (!badge) return;
+            const safeX = Math.max(100, Math.min(SURFACE_WIDTH - 100, xPx));
+            const safeY = Math.max(36, yPx - 8);
+            badge.style.left = `${safeX}px`;
+            badge.style.top = `${safeY}px`;
+            badge.textContent = text;
+            badge.classList.remove('hidden');
+        }
+
+        function hideDragBadge() {
+            const badge = document.getElementById('drag-live-badge');
+            if (badge) badge.classList.add('hidden');
+        }
+
+        /* =====================================================================
+         * DATA INITIALIZATION & PERSISTENCE
+         * ===================================================================== */
         function initMasterData() {
             const savedSkids = localStorage.getItem('fy_skids_v2');
             if (savedSkids) {
@@ -764,9 +936,14 @@
                 localStorage.setItem('fy_objects_v2', JSON.stringify(mapObjects));
                 localStorage.setItem('fy_emps_v2', JSON.stringify(employees));
                 localStorage.setItem('fy_issues_v2', JSON.stringify(issues));
-            } catch (e) {}
+            } catch (e) {
+                console.warn('LocalStorage save warning:', e);
+            }
         }
 
+        /* =====================================================================
+         * BLUEPRINT RENDERING
+         * ===================================================================== */
         function renderBlueprint() {
             const ruler = document.getElementById('pillar-ruler');
             const layerStruct = document.getElementById('layer-structure');
@@ -850,7 +1027,10 @@
             const safetyLayer = document.getElementById('layer-safety');
             objLayer.innerHTML = ''; safetyLayer.innerHTML = '';
 
-            mapObjects.forEach(obj => {
+            // Sort large background roads/labels first so smaller equipment stays clickable on top
+            const sortedObjects = [...mapObjects].sort((a, b) => (b.w * b.h) - (a.w * a.h));
+
+            sortedObjects.forEach(obj => {
                 if (!obj.visible) return;
                 const isSafety = ['extinguisher', 'hose', 'exit', 'gate'].includes(obj.type);
                 if (isSafety && !layerState.safetyObj) return;
@@ -858,168 +1038,318 @@
 
                 const el = document.createElement('div');
                 const shapeCls = obj.shape === 'circle' ? 'rounded-full' : obj.shape === 'rounded' ? 'rounded-lg' : 'rounded-none';
-                el.className = `draggable-obj absolute flex items-center justify-center text-center font-bold shadow-sm select-none overflow-hidden px-1 ${shapeCls}`;
+                const selectedCls = obj.id === selectedObjId ? 'is-selected' : '';
+                const isTallRoad = obj.type === 'label' && obj.h >= 200;
+
+                el.className = `draggable-obj absolute flex items-center justify-center text-center font-bold shadow-sm select-none px-1 ${shapeCls} ${selectedCls}`;
                 el.style.left = `${obj.xPx}px`;
                 el.style.top = `${obj.yPx}px`;
                 el.style.width = `${obj.w}px`;
                 el.style.height = `${obj.h}px`;
+                el.style.zIndex = obj.id === selectedObjId ? '45' : (isTallRoad ? '2' : '10');
                 el.dataset.objId = obj.id;
+                el.title = `${obj.name} (X:${obj.xPx}px, Y:${obj.yPx}px) — คลิกลากเพื่อย้ายตำแหน่งได้ทันที`;
 
                 if (obj.color) {
                     el.style.backgroundColor = obj.color;
-                    el.style.color = ['#15803d', '#e11d48', '#b91c1c', '#059669', '#334155', '#0f172a', '#1e293b'].includes(obj.color.toLowerCase()) ? '#ffffff' : '#0f172a';
+                    el.style.color = getContrastTextColor(obj.color);
                 }
+
+                const labelSpan = document.createElement('span');
+                labelSpan.className = 'pointer-events-none truncate leading-tight';
 
                 if (obj.type === 'buggy') {
                     el.className += ' border-2 border-red-600 text-[8px]';
-                    el.textContent = obj.name;
+                    labelSpan.textContent = obj.name;
                 } else if (obj.type === 'machine') {
                     el.className += ' border-2 border-indigo-600 text-[8px]';
-                    el.textContent = obj.name;
+                    labelSpan.textContent = obj.name;
                 } else if (obj.type === 'label') {
                     el.className += ' border border-emerald-900/40 text-[9px]';
-                    el.textContent = obj.name;
+                    labelSpan.textContent = obj.name;
+                    if (isTallRoad) {
+                        labelSpan.className = 'pointer-events-none text-[9px] leading-tight px-0.5';
+                    }
                 } else if (obj.type === 'extinguisher') {
                     el.className += ' border border-white text-[8px]';
-                    el.textContent = 'FE';
-                    el.title = obj.name;
+                    labelSpan.textContent = 'FE';
                 } else if (obj.type === 'hose') {
                     el.className += ' border border-white text-[8px]';
-                    el.textContent = 'FH';
-                    el.title = obj.name;
+                    labelSpan.textContent = 'FH';
                 } else if (obj.type === 'exit') {
                     el.className += ' border border-white text-[8px]';
-                    el.textContent = obj.name;
+                    labelSpan.textContent = obj.name;
                 } else if (obj.type === 'gate') {
                     el.className += ' border border-white text-[8px]';
-                    el.textContent = obj.name;
+                    labelSpan.textContent = obj.name;
                 }
+                el.appendChild(labelSpan);
 
+                // Bottom-right corner resize handle
                 const rh = document.createElement('div');
                 rh.className = 'resize-handle';
-                rh.title = 'ลากมุมนี้เพื่อย่อ/ขยายขนาด';
+                rh.title = 'ลากมุมนี้เพื่อปรับขนาด (กว้าง × สูง)';
                 rh.addEventListener('pointerdown', ev => startResizeObject(ev, obj, el));
                 el.appendChild(rh);
 
+                // Pointer down enables direct click-to-select & drag-to-move
                 el.addEventListener('pointerdown', startDragObject);
-                el.addEventListener('dblclick', ev => {
-                    if (!isDragMode) return;
-                    ev.preventDefault();
-                    ev.stopPropagation();
-                    const newName = prompt('แก้ไขชื่อ / ข้อความ (หรือพิมพ์ DEL เพื่อลบวัตถุนี้):', obj.name);
-                    if (newName === null) return;
-                    if (newName.trim().toUpperCase() === 'DEL') {
-                        mapObjects = mapObjects.filter(x => x.id !== obj.id);
-                        persistAll();
-                        renderMapObjects();
-                        if (typeof renderAdminObjectsTable === 'function' && document.getElementById('adm-objects-tbody')) renderAdminObjectsTable();
-                        showToast(`ลบ "${obj.name}" เรียบร้อยแล้ว`);
-                        return;
-                    }
-                    if (newName.trim() !== '') {
-                        obj.name = newName.trim();
-                        persistAll();
-                        renderMapObjects();
-                        if (typeof renderAdminObjectsTable === 'function' && document.getElementById('adm-objects-tbody')) renderAdminObjectsTable();
-                        showToast(`เปลี่ยนชื่อเป็น "${obj.name}" แล้ว`);
-                    }
-                });
+
                 (isSafety ? safetyLayer : objLayer).appendChild(el);
             });
         }
 
+        /* =====================================================================
+         * OBJECT SELECTION & QUICK-EDIT BAR
+         * ===================================================================== */
+        function selectObject(objId) {
+            selectedObjId = objId;
+            const obj = mapObjects.find(o => o.id === objId);
+            const bar = document.getElementById('object-quick-bar');
+            if (!obj || !bar) {
+                deselectObject();
+                return;
+            }
+            document.getElementById('qb-name').value = obj.name;
+            document.getElementById('qb-shape').value = obj.shape || 'rect';
+            document.getElementById('qb-color').value = obj.color || '#15803d';
+            syncQuickBarCoords(obj);
+            bar.classList.remove('hidden');
+            renderMapObjects();
+        }
+
+        function syncQuickBarCoords(obj) {
+            if (!obj || obj.id !== selectedObjId) return;
+            const xEl = document.getElementById('qb-x');
+            const yEl = document.getElementById('qb-y');
+            const wEl = document.getElementById('qb-w');
+            const hEl = document.getElementById('qb-h');
+            if (xEl) xEl.textContent = obj.xPx;
+            if (yEl) yEl.textContent = obj.yPx;
+            if (wEl) wEl.textContent = obj.w;
+            if (hEl) hEl.textContent = obj.h;
+        }
+
+        window.deselectObject = function() {
+            if (!selectedObjId) return;
+            selectedObjId = null;
+            const bar = document.getElementById('object-quick-bar');
+            if (bar) bar.classList.add('hidden');
+            renderMapObjects();
+        };
+
+        window.quickUpdateSelected = function(key, val) {
+            const obj = mapObjects.find(o => o.id === selectedObjId);
+            if (!obj) return;
+            obj[key] = val;
+            persistAll();
+            renderMapObjects();
+            if (document.getElementById('adm-objects-tbody') && !document.getElementById('settings-modal').classList.contains('hidden')) {
+                renderAdminObjectsTable();
+            }
+        };
+
+        window.reportIssueAtSelectedObj = function() {
+            const obj = mapObjects.find(o => o.id === selectedObjId);
+            if (!obj) return;
+            const cx = obj.xPx + obj.w / 2;
+            const cy = obj.yPx + obj.h / 2;
+            openCreateIssue(resolveCoords(cx, cy));
+        };
+
+        window.deleteSelectedObj = function() {
+            const obj = mapObjects.find(o => o.id === selectedObjId);
+            if (!obj) return;
+            const name = obj.name;
+            mapObjects = mapObjects.filter(o => o.id !== selectedObjId);
+            selectedObjId = null;
+            document.getElementById('object-quick-bar').classList.add('hidden');
+            persistAll();
+            renderMapObjects();
+            if (document.getElementById('adm-objects-tbody')) renderAdminObjectsTable();
+            showToast(`ลบ "${name}" เรียบร้อยแล้ว`);
+        };
+
+        /* =====================================================================
+         * DIRECT MOUSE/TOUCH DRAG & RESIZE ENGINE (AUTO-UPDATES X, Y, W, H)
+         * ===================================================================== */
         let activeDrag = null;
         let activeResize = null;
+        let activeSkidDrag = null;
+        let activePinDrag = null;
 
         function startDragObject(e) {
-            if (!isDragMode || e.target.classList.contains('resize-handle')) return;
+            if (isLayoutLocked) return;
+            if (e.button !== undefined && e.button !== 0) return;
+            if (e.target.classList.contains('resize-handle')) return;
+
             e.preventDefault();
             e.stopPropagation();
+
             const el = e.currentTarget;
             const id = el.dataset.objId;
             const obj = mapObjects.find(o => o.id === id);
             if (!obj) return;
-            activeDrag = { el, obj, startX: e.clientX, startY: e.clientY, origX: obj.xPx, origY: obj.yPx };
-            el.style.zIndex = '55';
+
+            const surface = document.getElementById('roof-interactive-surface');
+            const surfRect = surface.getBoundingClientRect();
+            const ptrX = e.clientX - surfRect.left;
+            const ptrY = e.clientY - surfRect.top;
+
+            activeDrag = {
+                el,
+                obj,
+                startClientX: e.clientX,
+                startClientY: e.clientY,
+                grabOffsetX: ptrX - obj.xPx,
+                grabOffsetY: ptrY - obj.yPx,
+                hasMoved: false
+            };
+
             window.addEventListener('pointermove', onDragObject);
             window.addEventListener('pointerup', stopDragObject);
             window.addEventListener('pointercancel', stopDragObject);
         }
+
         function onDragObject(e) {
             if (!activeDrag) return;
+            const moveDist = Math.hypot(e.clientX - activeDrag.startClientX, e.clientY - activeDrag.startClientY);
+            if (!activeDrag.hasMoved && moveDist < DRAG_THRESHOLD_PX) return;
+
+            if (!activeDrag.hasMoved) {
+                activeDrag.hasMoved = true;
+                activeDrag.el.classList.add('is-dragging');
+                if (selectedObjId !== activeDrag.obj.id) {
+                    selectedObjId = activeDrag.obj.id;
+                    const bar = document.getElementById('object-quick-bar');
+                    if (bar) {
+                        document.getElementById('qb-name').value = activeDrag.obj.name;
+                        document.getElementById('qb-shape').value = activeDrag.obj.shape || 'rect';
+                        document.getElementById('qb-color').value = activeDrag.obj.color || '#15803d';
+                        bar.classList.remove('hidden');
+                    }
+                }
+            }
+
             e.preventDefault();
-            const dx = e.clientX - activeDrag.startX;
-            const dy = e.clientY - activeDrag.startY;
-            activeDrag.obj.xPx = Math.max(0, Math.min(3359, Math.round(activeDrag.origX + dx)));
-            activeDrag.obj.yPx = Math.max(0, Math.min(539, Math.round(activeDrag.origY + dy)));
+            const surface = document.getElementById('roof-interactive-surface');
+            const surfRect = surface.getBoundingClientRect();
+            const ptrX = e.clientX - surfRect.left;
+            const ptrY = e.clientY - surfRect.top;
+
+            const maxX = Math.max(0, SURFACE_WIDTH - activeDrag.obj.w);
+            const maxY = Math.max(0, SURFACE_HEIGHT - activeDrag.obj.h);
+
+            activeDrag.obj.xPx = Math.max(0, Math.min(maxX, Math.round(ptrX - activeDrag.grabOffsetX)));
+            activeDrag.obj.yPx = Math.max(0, Math.min(maxY, Math.round(ptrY - activeDrag.grabOffsetY)));
+
             activeDrag.el.style.left = `${activeDrag.obj.xPx}px`;
             activeDrag.el.style.top = `${activeDrag.obj.yPx}px`;
+
+            syncQuickBarCoords(activeDrag.obj);
+
+            const loc = resolveCoords(activeDrag.obj.xPx + activeDrag.obj.w / 2, activeDrag.obj.yPx + activeDrag.obj.h / 2);
+            const liveText = `${activeDrag.obj.name} • X:${activeDrag.obj.xPx}px Y:${activeDrag.obj.yPx}px • B${loc.block} ${loc.pillarLabel}`;
+            showDragBadge(activeDrag.obj.xPx + activeDrag.obj.w / 2, activeDrag.obj.yPx, liveText);
+
             const readout = document.getElementById('cursor-info-text');
-            if (readout) {
-                readout.textContent = `กำลังย้าย: ${activeDrag.obj.name} -> X: ${activeDrag.obj.xPx}px | Y: ${activeDrag.obj.yPx}px`;
-            }
+            if (readout) readout.textContent = `กำลังย้าย: ${liveText}`;
         }
+
         function stopDragObject() {
-            if (activeDrag) {
-                const { el, obj } = activeDrag;
-                el.style.zIndex = '';
-                window.removeEventListener('pointermove', onDragObject);
-                window.removeEventListener('pointerup', stopDragObject);
-                window.removeEventListener('pointercancel', stopDragObject);
-                activeDrag = null;
+            window.removeEventListener('pointermove', onDragObject);
+            window.removeEventListener('pointerup', stopDragObject);
+            window.removeEventListener('pointercancel', stopDragObject);
+            hideDragBadge();
+
+            if (!activeDrag) return;
+            const { el, obj, hasMoved } = activeDrag;
+            el.classList.remove('is-dragging');
+            activeDrag = null;
+            lastInteractionEndTime = Date.now();
+
+            if (hasMoved) {
                 persistAll();
-                if (typeof renderAdminObjectsTable === 'function' && document.getElementById('adm-objects-tbody')) {
+                renderMapObjects();
+                syncQuickBarCoords(obj);
+                if (document.getElementById('adm-objects-tbody')) {
                     renderAdminObjectsTable();
                 }
-                showToast(`ย้ายตำแหน่ง ${obj.name} แล้ว (X:${obj.xPx}, Y:${obj.yPx})`);
+                showToast(`บันทึกตำแหน่ง "${obj.name}" อัตโนมัติแล้ว (X:${obj.xPx}, Y:${obj.yPx})`);
+            } else {
+                // Single click selects the object and opens Quick-Edit Bar
+                selectObject(obj.id);
             }
-            activeDrag = null;
         }
 
         function startResizeObject(e, obj, el) {
-            if (!isDragMode) return;
+            if (isLayoutLocked) return;
             e.preventDefault();
             e.stopPropagation();
-            activeResize = { el, obj, startX: e.clientX, startY: e.clientY, origW: obj.w, origH: obj.h };
-            el.style.zIndex = '55';
+
+            activeResize = {
+                el,
+                obj,
+                startClientX: e.clientX,
+                startClientY: e.clientY,
+                origW: obj.w,
+                origH: obj.h
+            };
+
+            el.classList.add('is-dragging');
             window.addEventListener('pointermove', onResizeObject);
             window.addEventListener('pointerup', stopResizeObject);
             window.addEventListener('pointercancel', stopResizeObject);
         }
+
         function onResizeObject(e) {
             if (!activeResize) return;
             e.preventDefault();
-            const dx = e.clientX - activeResize.startX;
-            const dy = e.clientY - activeResize.startY;
-            activeResize.obj.w = Math.max(16, Math.round(activeResize.origW + dx));
-            activeResize.obj.h = Math.max(16, Math.round(activeResize.origH + dy));
+            const dx = e.clientX - activeResize.startClientX;
+            const dy = e.clientY - activeResize.startClientY;
+
+            const maxW = SURFACE_WIDTH - activeResize.obj.xPx;
+            const maxH = SURFACE_HEIGHT - activeResize.obj.yPx;
+
+            activeResize.obj.w = Math.max(18, Math.min(maxW, Math.round(activeResize.origW + dx)));
+            activeResize.obj.h = Math.max(18, Math.min(maxH, Math.round(activeResize.origH + dy)));
+
             activeResize.el.style.width = `${activeResize.obj.w}px`;
             activeResize.el.style.height = `${activeResize.obj.h}px`;
+
+            syncQuickBarCoords(activeResize.obj);
+            const liveText = `ปรับขนาด: ${activeResize.obj.name} • กว้าง ${activeResize.obj.w}px × สูง ${activeResize.obj.h}px`;
+            showDragBadge(activeResize.obj.xPx + activeResize.obj.w / 2, activeResize.obj.yPx, liveText);
+
             const readout = document.getElementById('cursor-info-text');
-            if (readout) {
-                readout.textContent = `กำลังปรับขนาด: ${activeResize.obj.name} -> กว้าง ${activeResize.obj.w}px × สูง ${activeResize.obj.h}px`;
-            }
-        }
-        function stopResizeObject() {
-            if (activeResize) {
-                const { el, obj } = activeResize;
-                el.style.zIndex = '';
-                window.removeEventListener('pointermove', onResizeObject);
-                window.removeEventListener('pointerup', stopResizeObject);
-                window.removeEventListener('pointercancel', stopResizeObject);
-                activeResize = null;
-                persistAll();
-                if (typeof renderAdminObjectsTable === 'function' && document.getElementById('adm-objects-tbody')) {
-                    renderAdminObjectsTable();
-                }
-                showToast(`ปรับขนาด ${obj.name} เป็น ${obj.w}×${obj.h}px แล้ว`);
-            }
-            activeResize = null;
+            if (readout) readout.textContent = liveText;
         }
 
-        let activeSkidDrag = null;
+        function stopResizeObject() {
+            window.removeEventListener('pointermove', onResizeObject);
+            window.removeEventListener('pointerup', stopResizeObject);
+            window.removeEventListener('pointercancel', stopResizeObject);
+            hideDragBadge();
+
+            if (!activeResize) return;
+            const { el, obj } = activeResize;
+            el.classList.remove('is-dragging');
+            activeResize = null;
+            lastInteractionEndTime = Date.now();
+
+            persistAll();
+            renderMapObjects();
+            syncQuickBarCoords(obj);
+            if (document.getElementById('adm-objects-tbody')) {
+                renderAdminObjectsTable();
+            }
+            showToast(`ปรับขนาด "${obj.name}" เป็น ${obj.w}×${obj.h}px อัตโนมัติแล้ว`);
+        }
+
+        /* --- Dragging MES Skids (enabled in Full Edit Mode) --- */
         function startDragSkid(e) {
             if (!isDragMode) return;
+            if (e.button !== undefined && e.button !== 0) return;
             e.preventDefault();
             e.stopPropagation();
 
@@ -1028,19 +1358,14 @@
             const skid = coilSlots.find(s => s.code === code);
             if (!skid) return;
 
-            const origX = (skid.xMm / MM_PER_METER) * PX_PER_METER;
-            const origY = (skid.block - 1) * 180 + (skid.yLocalMm / MM_PER_METER) * PX_PER_METER;
-
             activeSkidDrag = {
                 el,
                 skid,
-                startX: e.clientX,
-                startY: e.clientY,
-                origX,
-                origY
+                startClientX: e.clientX,
+                startClientY: e.clientY,
+                hasMoved: false
             };
 
-            el.style.zIndex = '55';
             window.addEventListener('pointermove', onDragSkid);
             window.addEventListener('pointerup', stopDragSkid);
             window.addEventListener('pointercancel', stopDragSkid);
@@ -1048,10 +1373,19 @@
 
         function onDragSkid(e) {
             if (!activeSkidDrag) return;
+            const moveDist = Math.hypot(e.clientX - activeSkidDrag.startClientX, e.clientY - activeSkidDrag.startClientY);
+            if (!activeSkidDrag.hasMoved && moveDist < 2) return;
+
+            if (!activeSkidDrag.hasMoved) {
+                activeSkidDrag.hasMoved = true;
+                activeSkidDrag.el.classList.add('is-dragging');
+            }
             e.preventDefault();
 
-            const newX = Math.max(0, Math.min(3359, activeSkidDrag.origX + (e.clientX - activeSkidDrag.startX)));
-            const newY = Math.max(0, Math.min(539, activeSkidDrag.origY + (e.clientY - activeSkidDrag.startY)));
+            const surface = document.getElementById('roof-interactive-surface');
+            const surfRect = surface.getBoundingClientRect();
+            const newX = Math.max(0, Math.min(SURFACE_WIDTH - 1, e.clientX - surfRect.left));
+            const newY = Math.max(0, Math.min(SURFACE_HEIGHT - 1, e.clientY - surfRect.top));
 
             activeSkidDrag.el.style.left = `${newX}px`;
             activeSkidDrag.el.style.top = `${newY}px`;
@@ -1064,32 +1398,150 @@
             activeSkidDrag.skid.block = block;
             activeSkidDrag.skid.yLocalMm = yLocalMm;
 
+            const liveText = `สกิด ${activeSkidDrag.skid.code} • Block ${block} • X:${xMm}mm, Y:${yLocalMm}mm`;
+            showDragBadge(newX, newY - 6, liveText);
             const readout = document.getElementById('cursor-info-text');
-            if (readout) {
-                readout.textContent = `กำลังลากสกิด ${activeSkidDrag.skid.code} -> Block ${block} | X: ${xMm} mm | Y: ${yLocalMm} mm`;
-            }
+            if (readout) readout.textContent = `กำลังย้าย: ${liveText}`;
         }
 
         function stopDragSkid() {
-            if (activeSkidDrag) {
-                const { el, skid } = activeSkidDrag;
-                el.style.zIndex = '';
-                window.removeEventListener('pointermove', onDragSkid);
-                window.removeEventListener('pointerup', stopDragSkid);
-                window.removeEventListener('pointercancel', stopDragSkid);
-                activeSkidDrag = null;
+            window.removeEventListener('pointermove', onDragSkid);
+            window.removeEventListener('pointerup', stopDragSkid);
+            window.removeEventListener('pointercancel', stopDragSkid);
+            hideDragBadge();
+
+            if (!activeSkidDrag) return;
+            const { el, skid, hasMoved } = activeSkidDrag;
+            el.classList.remove('is-dragging');
+            activeSkidDrag = null;
+            lastInteractionEndTime = Date.now();
+
+            if (hasMoved) {
                 persistAll();
-                if (typeof renderAdminSkidTable === 'function' && document.getElementById('adm-skid-tbody')) {
+                if (document.getElementById('adm-skid-tbody') && !document.getElementById('settings-modal').classList.contains('hidden')) {
                     renderAdminSkidTable();
                 }
-                showToast(`ย้ายสกิด ${skid.code} สำเร็จ -> Block ${skid.block}, X:${skid.xMm} mm, Y:${skid.yLocalMm} mm`);
+                showToast(`ย้ายสกิด ${skid.code} อัตโนมัติแล้ว (B${skid.block}, X:${skid.xMm}mm, Y:${skid.yLocalMm}mm)`);
             }
-            activeSkidDrag = null;
         }
 
+        /* --- Dragging Issue Pins (enabled in Full Edit Mode) --- */
+        function startDragIssuePin(e, item, btn) {
+            if (!isDragMode) return;
+            if (e.button !== undefined && e.button !== 0) return;
+            e.preventDefault();
+            e.stopPropagation();
+
+            activePinDrag = {
+                btn,
+                item,
+                startClientX: e.clientX,
+                startClientY: e.clientY,
+                hasMoved: false
+            };
+
+            window.addEventListener('pointermove', onDragIssuePin);
+            window.addEventListener('pointerup', stopDragIssuePin);
+            window.addEventListener('pointercancel', stopDragIssuePin);
+        }
+
+        function onDragIssuePin(e) {
+            if (!activePinDrag) return;
+            const moveDist = Math.hypot(e.clientX - activePinDrag.startClientX, e.clientY - activePinDrag.startClientY);
+            if (!activePinDrag.hasMoved && moveDist < DRAG_THRESHOLD_PX) return;
+
+            if (!activePinDrag.hasMoved) {
+                activePinDrag.hasMoved = true;
+                activePinDrag.btn.classList.add('is-dragging');
+            }
+            e.preventDefault();
+
+            const surface = document.getElementById('roof-interactive-surface');
+            const surfRect = surface.getBoundingClientRect();
+            const loc = resolveCoords(e.clientX - surfRect.left, e.clientY - surfRect.top);
+
+            activePinDrag.btn.style.left = `${loc.xPx}px`;
+            activePinDrag.btn.style.top = `${loc.yPx}px`;
+
+            Object.assign(activePinDrag.item, {
+                xPx: loc.xPx,
+                yPx: loc.yPx,
+                xMm: loc.xMm,
+                yLocalMm: loc.yLocalMm,
+                block: loc.block,
+                pillarLabel: loc.pillarLabel,
+                beam: loc.beam,
+                areaType: loc.areaType,
+                coilCode: loc.coilCode
+            });
+
+            const liveText = `ย้ายหมุด • Block ${loc.block} | ${loc.pillarLabel} | คาน ${loc.beam}`;
+            showDragBadge(loc.xPx, loc.yPx - 12, liveText);
+            const readout = document.getElementById('cursor-info-text');
+            if (readout) readout.textContent = liveText;
+        }
+
+        function stopDragIssuePin() {
+            window.removeEventListener('pointermove', onDragIssuePin);
+            window.removeEventListener('pointerup', stopDragIssuePin);
+            window.removeEventListener('pointercancel', stopDragIssuePin);
+            hideDragBadge();
+
+            if (!activePinDrag) return;
+            const { btn, item, hasMoved } = activePinDrag;
+            btn.classList.remove('is-dragging');
+            activePinDrag = null;
+            lastInteractionEndTime = Date.now();
+
+            if (hasMoved) {
+                item.updatedAt = Date.now();
+                persistAll();
+                renderIssuesAndStats();
+                showToast(`อัปเดตตำแหน่งหมุดอัตโนมัติแล้ว (B${item.block} ${item.pillarLabel} คาน ${item.beam})`);
+            } else {
+                openEditIssue(item);
+            }
+        }
+
+        /* --- Keyboard Fine-Tune Nudge for Selected Object --- */
+        function initKeyboardNudge() {
+            window.addEventListener('keydown', e => {
+                if (!selectedObjId || isLayoutLocked) return;
+                const tag = (e.target.tagName || '').toLowerCase();
+                if (['input', 'textarea', 'select'].includes(tag)) return;
+
+                const obj = mapObjects.find(o => o.id === selectedObjId);
+                if (!obj) return;
+
+                if (e.key === 'Escape') {
+                    deselectObject();
+                    return;
+                }
+
+                const step = e.shiftKey ? 10 : 1;
+                let moved = false;
+                if (e.key === 'ArrowLeft') { obj.xPx = Math.max(0, obj.xPx - step); moved = true; }
+                else if (e.key === 'ArrowRight') { obj.xPx = Math.min(SURFACE_WIDTH - obj.w, obj.xPx + step); moved = true; }
+                else if (e.key === 'ArrowUp') { obj.yPx = Math.max(0, obj.yPx - step); moved = true; }
+                else if (e.key === 'ArrowDown') { obj.yPx = Math.min(SURFACE_HEIGHT - obj.h, obj.yPx + step); moved = true; }
+
+                if (moved) {
+                    e.preventDefault();
+                    persistAll();
+                    renderMapObjects();
+                    syncQuickBarCoords(obj);
+                    const readout = document.getElementById('cursor-info-text');
+                    if (readout) readout.textContent = `ขยับตำแหน่ง: ${obj.name} -> X:${obj.xPx}px | Y:${obj.yPx}px`;
+                }
+            });
+        }
+
+        /* =====================================================================
+         * COORDINATE RESOLUTION & MAP SURFACE EVENTS
+         * ===================================================================== */
         function resolveCoords(rawX, rawY) {
-            const x = Math.max(0, Math.min(3359, rawX));
-            const y = Math.max(0, Math.min(539, rawY));
+            const x = Math.max(0, Math.min(SURFACE_WIDTH - 1, rawX));
+            const y = Math.max(0, Math.min(SURFACE_HEIGHT - 1, rawY));
             const xMm = Math.round((x / PX_PER_METER) * MM_PER_METER);
             const block = Math.min(3, Math.floor(y / 180) + 1);
             const yInBlock = y - (block - 1) * 180;
@@ -1120,13 +1572,29 @@
         function initSurfaceEvents() {
             const surf = document.getElementById('roof-interactive-surface');
             const readout = document.getElementById('cursor-info-text');
+
             surf.addEventListener('mousemove', e => {
+                if (activeDrag || activeResize || activeSkidDrag || activePinDrag) return;
                 const r = surf.getBoundingClientRect();
                 const loc = resolveCoords(e.clientX - r.left, e.clientY - r.top);
                 readout.textContent = `Block ${loc.block} | ${loc.pillarLabel} | คาน ${loc.beam} | ${loc.areaText}`;
             });
+
             surf.addEventListener('click', e => {
-                if (isDragMode || e.target.closest('.issue-pin-btn')) return;
+                // Ignore clicks immediately following a drag/resize operation
+                if (Date.now() - lastInteractionEndTime < 220) return;
+                if (e.target.closest('.issue-pin-btn')) return;
+
+                // Clicking an equipment object when unlocked is handled by startDragObject/stopDragObject
+                if (!isLayoutLocked && e.target.closest('.draggable-obj')) return;
+
+                // If an equipment object is currently selected, first click on empty space simply deselects it
+                if (selectedObjId) {
+                    deselectObject();
+                    return;
+                }
+
+                if (isDragMode) return;
                 const r = surf.getBoundingClientRect();
                 openCreateIssue(resolveCoords(e.clientX - r.left, e.clientY - r.top));
             });
@@ -1139,34 +1607,27 @@
 
             tools.forEach(tool => {
                 tool.addEventListener('dragstart', e => {
-                    if (!isDragMode) {
-                        e.preventDefault();
-                        showToast('กรุณาเปิดโหมดจัดวางก่อนลากเครื่องมือ');
-                        return;
-                    }
                     e.dataTransfer.setData('text/plain', tool.dataset.toolType);
                     e.dataTransfer.effectAllowed = 'copy';
                 });
             });
 
             surface.addEventListener('dragover', e => {
-                if (!isDragMode) return;
                 e.preventDefault();
                 e.dataTransfer.dropEffect = 'copy';
             });
 
             surface.addEventListener('drop', e => {
-                if (!isDragMode) return;
                 e.preventDefault();
                 const type = e.dataTransfer.getData('text/plain');
-                if (!type) return;
+                if (!type || !TOOL_DEFAULTS[type]) return;
 
                 const r = surface.getBoundingClientRect();
-                const xPx = Math.max(0, Math.min(3359, Math.round(e.clientX - r.left)));
-                const yPx = Math.max(0, Math.min(539, Math.round(e.clientY - r.top)));
-                const d = TOOL_DEFAULTS[type] || TOOL_DEFAULTS.label;
+                const d = TOOL_DEFAULTS[type];
+                const xPx = Math.max(0, Math.min(SURFACE_WIDTH - d.w, Math.round(e.clientX - r.left - d.w / 2)));
+                const yPx = Math.max(0, Math.min(SURFACE_HEIGHT - d.h, Math.round(e.clientY - r.top - d.h / 2)));
 
-                mapObjects.push({
+                const newObj = {
                     id: `OBJ_${Date.now()}`,
                     type,
                     name: d.name,
@@ -1177,14 +1638,46 @@
                     w: d.w,
                     h: d.h,
                     visible: true
-                });
+                };
+                mapObjects.push(newObj);
                 persistAll();
-                renderMapObjects();
-                if (typeof renderAdminObjectsTable === 'function') renderAdminObjectsTable();
-                showToast(`วาง "${d.name}" ลงบนผังแล้ว`);
+                selectObject(newObj.id);
+                if (document.getElementById('adm-objects-tbody')) renderAdminObjectsTable();
+                showToast(`วาง "${d.name}" ลงบนผังแล้ว (X:${xPx}, Y:${yPx})`);
             });
         }
 
+        // One-click fallback to drop a tool into the currently visible center of the map
+        window.quickDropTool = function(type) {
+            const d = TOOL_DEFAULTS[type] || TOOL_DEFAULTS.label;
+            const scroller = document.getElementById('map-scroll-container');
+            const viewCenterX = scroller ? scroller.scrollLeft + Math.max(120, scroller.clientWidth / 2 - 130) : 200;
+            const xPx = Math.max(0, Math.min(SURFACE_WIDTH - d.w, Math.round(viewCenterX - d.w / 2)));
+            const yPx = Math.max(0, Math.min(SURFACE_HEIGHT - d.h, Math.round(SURFACE_HEIGHT / 2 - d.h / 2)));
+
+            if (isLayoutLocked) toggleLayoutLock();
+            const newObj = {
+                id: `OBJ_${Date.now()}`,
+                type,
+                name: d.name,
+                shape: d.shape,
+                color: d.color,
+                xPx,
+                yPx,
+                w: d.w,
+                h: d.h,
+                visible: true
+            };
+            mapObjects.push(newObj);
+            persistAll();
+            selectObject(newObj.id);
+            if (document.getElementById('adm-objects-tbody')) renderAdminObjectsTable();
+            showToast(`วาง "${d.name}" กลางจอแล้ว — คลิกลากเพื่อจัดตำแหน่งได้เลย`);
+        };
+
+        /* =====================================================================
+         * ISSUES & DASHBOARD STATS
+         * ===================================================================== */
         function getCategoryMeta(cat) {
             if (cat === 'safety') return { icon: '⚠️', label: 'Safety/จุดเสี่ยง', en: 'SAFETY', cls: 'bg-amber-400 border-slate-900 text-slate-950' };
             if (cat === '5s') return { icon: '🧹', label: '5ส (5S)', en: '5S AUDIT', cls: 'bg-purple-500 border-white text-white' };
@@ -1219,7 +1712,13 @@
                 btn.style.top = `${item.yPx}px`;
                 btn.title = `${meta.label} | Block ${item.block} ${item.pillarLabel}`;
                 btn.textContent = meta.icon;
-                btn.onclick = (e) => { e.stopPropagation(); openEditIssue(item); };
+
+                btn.addEventListener('pointerdown', ev => startDragIssuePin(ev, item, btn));
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    if (Date.now() - lastInteractionEndTime < 220) return;
+                    if (!isDragMode) openEditIssue(item);
+                };
                 layer.appendChild(btn);
             });
 
@@ -1268,15 +1767,15 @@
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-slate-50';
                 tr.innerHTML = `
-                    <td class="py-2 px-3 whitespace-nowrap"><b>${item.date}</b><div class="text-[10px] text-slate-400">${item.time || ''} น.</div></td>
+                    <td class="py-2 px-3 whitespace-nowrap"><b>${escapeHtml(item.date)}</b><div class="text-[10px] text-slate-400">${escapeHtml(item.time || '')} น.</div></td>
                     <td class="py-2 px-3 whitespace-nowrap font-bold">${meta.icon} ${meta.label}</td>
-                    <td class="py-2 px-3 whitespace-nowrap font-bold text-indigo-800">B${item.block} • ${item.pillarLabel} • คาน ${item.beam}</td>
-                    <td class="py-2 px-3 whitespace-nowrap">${item.areaType === 'coil' ? `สกิด ${item.coilCode}` : 'ทางเดิน'}</td>
+                    <td class="py-2 px-3 whitespace-nowrap font-bold text-indigo-800">B${item.block} • ${escapeHtml(item.pillarLabel)} • คาน ${item.beam}</td>
+                    <td class="py-2 px-3 whitespace-nowrap">${item.areaType === 'coil' ? `สกิด ${escapeHtml(item.coilCode)}` : 'ทางเดิน'}</td>
                     <td class="py-2 px-3 whitespace-nowrap">${sevText}</td>
-                    <td class="py-2 px-3 whitespace-nowrap">${item.inspector}</td>
+                    <td class="py-2 px-3 whitespace-nowrap">${escapeHtml(item.inspector)}</td>
                     <td class="py-2 px-3 whitespace-nowrap text-right space-x-1">
-                        <button onclick="exportSingleCardPNGById('${item.id}')" class="px-2 py-1 rounded bg-blue-50 text-blue-700 border border-blue-200 font-bold">รูป LINE</button>
-                        <button onclick="editIssueById('${item.id}')" class="px-2 py-1 rounded bg-cyan-50 text-cyan-800 border border-cyan-200 font-bold">แก้ไข</button>
+                        <button onclick="exportSingleCardPNGById('${escapeHtml(item.id)}')" class="px-2 py-1 rounded bg-blue-50 text-blue-700 border border-blue-200 font-bold">รูป LINE</button>
+                        <button onclick="editIssueById('${escapeHtml(item.id)}')" class="px-2 py-1 rounded bg-cyan-50 text-cyan-800 border border-cyan-200 font-bold">แก้ไข</button>
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -1284,6 +1783,9 @@
             if (window.lucide) window.lucide.createIcons();
         }
 
+        /* =====================================================================
+         * ISSUE REPORT MODAL LOGIC
+         * ===================================================================== */
         const CATEGORY_OPTIONS = {
             leak: {
                 title: 'ข้อมูลคอยล์ที่โดนน้ำและการจัดการเบื้องต้น (กรณีหลังคารั่ว)',
@@ -1330,7 +1832,7 @@
             document.getElementById('cat-field2-label').textContent = cfg.field2;
             const sel = document.getElementById('f-coil-action');
             const prev = sel.value;
-            sel.innerHTML = cfg.actions.map((a, idx) => `<option value="${idx === 0 ? '' : a}">${a}</option>`).join('');
+            sel.innerHTML = cfg.actions.map((a, idx) => `<option value="${idx === 0 ? '' : escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
             if (cfg.actions.includes(prev)) sel.value = prev;
         };
 
@@ -1519,35 +2021,43 @@
             showToast('ลบหมุดเรียบร้อยแล้ว');
         };
 
+        /* =====================================================================
+         * EXPORTS: EXCEL, CSV, AND LINE PNG CARDS
+         * ===================================================================== */
         window.exportExcel = function() {
-            const rows = Object.values(issues).map(r => ({
-                'Date / วันที่': r.date,
-                'Time / เวลา': r.time || '-',
-                'Category / ประเภท': getCategoryMeta(r.category || 'leak').label,
-                'Block': `Block ${r.block}`,
-                'Column / คอลัมน์': r.pillarLabel,
-                'Beam / คาน': `คานที่ ${r.beam}`,
-                'Area / พื้นที่': r.areaType === 'coil' ? 'On Coil / ตรงสกิด' : 'Walkway / ทางเดิน',
-                'Skid Code': r.coilCode || '-',
-                'X (mm)': r.xMm,
-                'Y (mm)': r.yLocalMm,
-                'Severity / สถานะ': r.severity,
-                'Inspector / ผู้ตรวจ': r.inspector,
-                'GPS Lat': r.gpsLat || '-',
-                'GPS Lng': r.gpsLng || '-',
-                'Affected Coil / คอยล์ที่โดนน้ำ': r.affectedCoil || '-',
-                'Action / การจัดการเบื้องต้น': r.coilAction || '-',
-                'Note / รายละเอียด': r.note || ''
-            }));
-            if (rows.length === 0) {
-                showToast('ยังไม่มีข้อมูลสำหรับ Export Excel');
-                return;
+            try {
+                const rows = Object.values(issues).map(r => ({
+                    'Date / วันที่': r.date,
+                    'Time / เวลา': r.time || '-',
+                    'Category / ประเภท': getCategoryMeta(r.category || 'leak').label,
+                    'Block': `Block ${r.block}`,
+                    'Column / คอลัมน์': r.pillarLabel,
+                    'Beam / คาน': `คานที่ ${r.beam}`,
+                    'Area / พื้นที่': r.areaType === 'coil' ? 'On Coil / ตรงสกิด' : 'Walkway / ทางเดิน',
+                    'Skid Code': r.coilCode || '-',
+                    'X (mm)': r.xMm,
+                    'Y (mm)': r.yLocalMm,
+                    'Severity / สถานะ': r.severity,
+                    'Inspector / ผู้ตรวจ': r.inspector,
+                    'GPS Lat': r.gpsLat || '-',
+                    'GPS Lng': r.gpsLng || '-',
+                    'Affected Coil / คอยล์ที่โดนน้ำ': r.affectedCoil || '-',
+                    'Action / การจัดการเบื้องต้น': r.coilAction || '-',
+                    'Note / รายละเอียด': r.note || ''
+                }));
+                if (rows.length === 0) {
+                    showToast('ยังไม่มีข้อมูลสำหรับ Export Excel');
+                    return;
+                }
+                const ws = XLSX.utils.json_to_sheet(rows);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'Inspection_Log');
+                XLSX.writeFile(wb, `Factory_Inspection_${new Date().toISOString().split('T')[0]}.xlsx`);
+                showToast('ส่งออกไฟล์ Excel (.xlsx) เรียบร้อยแล้ว');
+            } catch (err) {
+                console.error(err);
+                showToast('ไม่สามารถส่งออกไฟล์ Excel ได้');
             }
-            const ws = XLSX.utils.json_to_sheet(rows);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Inspection_Log');
-            XLSX.writeFile(wb, `Factory_Inspection_${new Date().toISOString().split('T')[0]}.xlsx`);
-            showToast('ส่งออกไฟล์ Excel (.xlsx) เรียบร้อยแล้ว');
         };
 
         let previewMode = 'daily';
@@ -1726,6 +2236,9 @@
             showToast('ส่งออกไฟล์ CSV เรียบร้อยแล้ว');
         };
 
+        /* =====================================================================
+         * ADMIN SETTINGS & MODE CONTROLS
+         * ===================================================================== */
         window.openSettingsAuth = () => {
             const pwdInput = document.getElementById('auth-pwd-input');
             if (pwdInput) pwdInput.value = '';
@@ -1784,20 +2297,23 @@
         };
 
         window.renderAdminSkidTable = () => {
-            const sp = document.getElementById('adm-span-select').value;
-            const rw = document.getElementById('adm-row-select').value;
+            const spSel = document.getElementById('adm-span-select');
+            const rwSel = document.getElementById('adm-row-select');
             const tbody = document.getElementById('adm-skid-tbody');
+            if (!spSel || !rwSel || !tbody || !spSel.value) return;
+            const sp = spSel.value;
+            const rw = rwSel.value;
             tbody.innerHTML = '';
             const list = coilSlots.filter(s => s.span === sp && (rw === 'all' || String(s.row) === rw)).slice(0, 120);
             list.forEach(s => {
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50">
                         <td class="py-1.5 px-3 font-bold">#${s.seq}</td>
-                        <td class="py-1.5 px-3 font-mono font-bold">${s.code}</td>
-                        <td class="py-1.5 px-3"><input type="number" value="${s.xMm}" onchange="updateSkid('${s.code}','xMm',this.value)" class="w-20 px-1 py-0.5 border rounded font-mono"></td>
-                        <td class="py-1.5 px-3"><input type="number" value="${s.yLocalMm}" onchange="updateSkid('${s.code}','yLocalMm',this.value)" class="w-20 px-1 py-0.5 border rounded font-mono"></td>
+                        <td class="py-1.5 px-3 font-mono font-bold">${escapeHtml(s.code)}</td>
+                        <td class="py-1.5 px-3"><input type="number" value="${s.xMm}" onchange="updateSkid('${escapeHtml(s.code)}','xMm',this.value)" class="w-20 px-1 py-0.5 border rounded font-mono"></td>
+                        <td class="py-1.5 px-3"><input type="number" value="${s.yLocalMm}" onchange="updateSkid('${escapeHtml(s.code)}','yLocalMm',this.value)" class="w-20 px-1 py-0.5 border rounded font-mono"></td>
                         <td class="py-1.5 px-3 text-center">
-                            <button type="button" onclick="toggleSkid('${s.code}')" class="px-2.5 py-0.5 rounded-full font-bold text-[10px] ${s.visible ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${s.visible ? 'แสดงผล' : 'ซ่อน'}</button>
+                            <button type="button" onclick="toggleSkid('${escapeHtml(s.code)}')" class="px-2.5 py-0.5 rounded-full font-bold text-[10px] ${s.visible ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${s.visible ? 'แสดงผล' : 'ซ่อน'}</button>
                         </td>
                     </tr>
                 `;
@@ -1820,32 +2336,34 @@
 
         window.renderAdminObjectsTable = () => {
             const tbody = document.getElementById('adm-objects-tbody');
+            if (!tbody) return;
             tbody.innerHTML = '';
             mapObjects.forEach(o => {
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50">
-                        <td class="py-1.5 px-2"><input type="text" value="${o.name}" onchange="updateObj('${o.id}','name',this.value)" class="w-full px-1.5 py-0.5 border rounded font-bold"></td>
+                        <td class="py-1.5 px-2"><input type="text" value="${escapeHtml(o.name)}" onchange="updateObj('${escapeHtml(o.id)}','name',this.value)" class="w-full px-1.5 py-0.5 border rounded font-bold"></td>
                         <td class="py-1.5 px-2">
-                            <select onchange="updateObj('${o.id}','shape',this.value)" class="px-1 py-0.5 border rounded text-[10px]">
+                            <select onchange="updateObj('${escapeHtml(o.id)}','shape',this.value)" class="px-1 py-0.5 border rounded text-[10px]">
                                 <option value="rect" ${(!o.shape||o.shape==='rect')?'selected':''}>สี่เหลี่ยม</option>
                                 <option value="rounded" ${o.shape==='rounded'?'selected':''}>มุมมน</option>
                                 <option value="circle" ${o.shape==='circle'?'selected':''}>วงกลม</option>
                             </select>
                         </td>
-                        <td class="py-1.5 px-2"><input type="color" value="${o.color || '#15803d'}" onchange="updateObj('${o.id}','color',this.value)" class="w-8 h-6 p-0 border rounded cursor-pointer"></td>
-                        <td class="py-1.5 px-2"><input type="number" value="${o.xPx}" onchange="updateObj('${o.id}','xPx',this.value)" class="w-16 px-1 py-0.5 border rounded font-mono"></td>
-                        <td class="py-1.5 px-2"><input type="number" value="${o.yPx}" onchange="updateObj('${o.id}','yPx',this.value)" class="w-16 px-1 py-0.5 border rounded font-mono"></td>
-                        <td class="py-1.5 px-2"><input type="number" value="${o.w}" onchange="updateObj('${o.id}','w',this.value)" class="w-14 px-1 py-0.5 border rounded font-mono"></td>
-                        <td class="py-1.5 px-2"><input type="number" value="${o.h}" onchange="updateObj('${o.id}','h',this.value)" class="w-14 px-1 py-0.5 border rounded font-mono"></td>
-                        <td class="py-1.5 px-2"><button type="button" onclick="toggleObj('${o.id}')" class="px-2 py-0.5 rounded font-bold text-[10px] ${o.visible ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${o.visible ? 'แสดง' : 'ซ่อน'}</button></td>
-                        <td class="py-1.5 px-2 text-right"><button type="button" onclick="delObj('${o.id}')" class="text-red-600 font-bold">ลบ</button></td>
+                        <td class="py-1.5 px-2"><input type="color" value="${escapeHtml(o.color || '#15803d')}" onchange="updateObj('${escapeHtml(o.id)}','color',this.value)" class="w-8 h-6 p-0 border rounded cursor-pointer"></td>
+                        <td class="py-1.5 px-2"><input type="number" value="${o.xPx}" onchange="updateObj('${escapeHtml(o.id)}','xPx',this.value)" class="w-16 px-1 py-0.5 border rounded font-mono"></td>
+                        <td class="py-1.5 px-2"><input type="number" value="${o.yPx}" onchange="updateObj('${escapeHtml(o.id)}','yPx',this.value)" class="w-16 px-1 py-0.5 border rounded font-mono"></td>
+                        <td class="py-1.5 px-2"><input type="number" value="${o.w}" onchange="updateObj('${escapeHtml(o.id)}','w',this.value)" class="w-14 px-1 py-0.5 border rounded font-mono"></td>
+                        <td class="py-1.5 px-2"><input type="number" value="${o.h}" onchange="updateObj('${escapeHtml(o.id)}','h',this.value)" class="w-14 px-1 py-0.5 border rounded font-mono"></td>
+                        <td class="py-1.5 px-2"><button type="button" onclick="toggleObj('${escapeHtml(o.id)}')" class="px-2 py-0.5 rounded font-bold text-[10px] ${o.visible ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${o.visible ? 'แสดง' : 'ซ่อน'}</button></td>
+                        <td class="py-1.5 px-2 text-right"><button type="button" onclick="delObj('${escapeHtml(o.id)}')" class="text-red-600 font-bold">ลบ</button></td>
                     </tr>
                 `;
             });
         };
         window.addNewMapObject = type => {
             const d = TOOL_DEFAULTS[type] || TOOL_DEFAULTS.label;
-            mapObjects.push({ id: `OBJ_${Date.now()}`, type, name: d.name, shape: d.shape, color: d.color, xPx: 100, yPx: 100, w: d.w, h: d.h, visible: true });
+            const newObj = { id: `OBJ_${Date.now()}`, type, name: d.name, shape: d.shape, color: d.color, xPx: 100, yPx: 100, w: d.w, h: d.h, visible: true };
+            mapObjects.push(newObj);
             persistAll(); renderMapObjects(); renderAdminObjectsTable();
             showToast('เพิ่มวัตถุใหม่ลงผังแล้ว');
         };
@@ -1853,50 +2371,73 @@
             const o = mapObjects.find(x => x.id === id);
             if (!o) return;
             if (k === 'w' || k === 'h') {
-                o[k] = Math.max(16, parseInt(v, 10) || 20);
+                o[k] = Math.max(18, parseInt(v, 10) || 20);
             } else if (k === 'xPx' || k === 'yPx') {
                 o[k] = Math.max(0, parseInt(v, 10) || 0);
             } else {
                 o[k] = v;
             }
             persistAll(); renderMapObjects();
+            if (o.id === selectedObjId) syncQuickBarCoords(o);
         };
         window.toggleObj = id => {
             const o = mapObjects.find(x => x.id === id);
             if (o) { o.visible = !o.visible; persistAll(); renderMapObjects(); renderAdminObjectsTable(); }
         };
         window.delObj = id => {
+            if (selectedObjId === id) deselectObject();
             mapObjects = mapObjects.filter(x => x.id !== id);
             persistAll(); renderMapObjects(); renderAdminObjectsTable();
         };
 
+        window.toggleLayoutLock = function() {
+            isLayoutLocked = !isLayoutLocked;
+            const surface = document.getElementById('roof-interactive-surface');
+            const btn = document.getElementById('btn-layout-lock');
+            if (isLayoutLocked) {
+                deselectObject();
+                if (isDragMode) exitDragMode();
+                surface.classList.add('layout-locked');
+                btn.textContent = '🔒 ลากย้ายอุปกรณ์: ล็อกอยู่';
+                btn.className = 'px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 border border-slate-400 font-bold text-slate-800 flex items-center gap-1 transition';
+                showToast('ล็อกตำแหน่งอุปกรณ์แล้ว (ป้องกันการเผลอลาก)');
+            } else {
+                surface.classList.remove('layout-locked');
+                btn.textContent = '🔓 ลากย้ายอุปกรณ์: พร้อมใช้งาน';
+                btn.className = 'px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 border border-emerald-400 font-bold text-emerald-950 flex items-center gap-1 transition';
+                showToast('ปลดล็อกแล้ว — คลิกลากย้ายอุปกรณ์บนผังได้ทันที');
+            }
+        };
+
         function syncQuickDragButton() {
             const b = document.getElementById('btn-quick-drag-skid');
-            if (b) b.textContent = isDragMode ? '🖐️ โหมดลากสกิด: เปิดอยู่' : '🖐️ โหมดลากสกิด: ปิด';
+            if (b) {
+                b.textContent = isDragMode ? '🖐️ เพิ่มอุปกรณ์ / ลากสกิด: เปิดอยู่' : '🖐️ เพิ่มอุปกรณ์ / ลากสกิด: ปิด';
+                b.className = isDragMode
+                    ? 'px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 border border-amber-600 font-bold text-slate-950 flex items-center gap-1 transition shadow-xs'
+                    : 'px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 border border-amber-400 font-bold text-amber-950 flex items-center gap-1 transition';
+            }
         }
 
         window.enterDragMode = () => {
+            if (isLayoutLocked) toggleLayoutLock();
             isDragMode = true;
             closeSettingsModal();
             document.getElementById('roof-interactive-surface').classList.add('edit-mode-active');
             document.getElementById('drag-mode-banner').classList.remove('hidden');
             syncQuickDragButton();
-            showToast('เข้าสู่โหมดลากขยับวัตถุแล้ว');
+            showToast('เปิดโหมดจัดวางเต็มรูปแบบแล้ว — ลากอุปกรณ์ สกิด หรือหมุดได้เลย');
         };
         window.exitDragMode = () => {
             isDragMode = false;
             document.getElementById('roof-interactive-surface').classList.remove('edit-mode-active');
             document.getElementById('drag-mode-banner').classList.add('hidden');
             syncQuickDragButton();
-            showToast('บันทึกตำแหน่งวัตถุทั้งหมดเรียบร้อย');
+            showToast('บันทึกตำแหน่งทั้งหมดเรียบร้อยแล้ว');
         };
         window.quickToggleDragSkid = function() {
             if (!isDragMode) {
-                isDragMode = true;
-                document.getElementById('roof-interactive-surface').classList.add('edit-mode-active');
-                document.getElementById('drag-mode-banner').classList.remove('hidden');
-                syncQuickDragButton();
-                showToast('เปิดโหมดลากสกิดแล้ว — ลากสกิดหรือลากเครื่องมือลงผังได้เลย');
+                enterDragMode();
             } else {
                 exitDragMode();
             }
@@ -1917,9 +2458,9 @@
             employees.forEach((e, i) => {
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50">
-                        <td class="py-1.5 px-3 font-mono font-bold">${e.code}</td>
-                        <td class="py-1.5 px-3">${e.name}</td>
-                        <td class="py-1.5 px-3 text-slate-500">${e.team || '-'}</td>
+                        <td class="py-1.5 px-3 font-mono font-bold">${escapeHtml(e.code)}</td>
+                        <td class="py-1.5 px-3">${escapeHtml(e.name)}</td>
+                        <td class="py-1.5 px-3 text-slate-500">${escapeHtml(e.team || '-')}</td>
                         <td class="py-1.5 px-3 text-right"><button type="button" onclick="delEmployee(${i})" class="text-red-600 font-bold">ลบ</button></td>
                     </tr>
                 `;
@@ -1967,20 +2508,26 @@
             document.getElementById('map-scroll-container').scrollTo({ left: (p - 1) * PILLAR_SPACING_M * PX_PER_METER, behavior: 'smooth' });
         };
 
+        let toastTimer = null;
         function showToast(msg) {
             const t = document.getElementById('toast');
             document.getElementById('toast-msg').textContent = msg;
             t.classList.remove('hidden'); t.classList.add('flex');
-            setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2800);
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2800);
         }
 
+        /* =====================================================================
+         * BOOTSTRAP
+         * ===================================================================== */
         window.addEventListener('DOMContentLoaded', () => {
             if (window.lucide) window.lucide.createIcons();
             initMasterData();
             renderBlueprint();
             initSurfaceEvents();
             initToolPaletteDragDrop();
+            initKeyboardNudge();
         });
     </script>
 </body>
-</html> หนักเลยมั่วฉิบหาย
+</html>
