@@ -1765,6 +1765,20 @@
             document.getElementById('drag-mode-banner').classList.add('hidden');
             showToast('บันทึกตำแหน่งวัตถุทั้งหมดเรียบร้อย');
         };
+        window.quickToggleDragSkid = function() {
+    if (!isDragMode) {
+        isDragMode = true;
+        document.getElementById('roof-interactive-surface').classList.add('edit-mode-active');
+        document.getElementById('drag-mode-banner').classList.remove('hidden');
+        const b = document.getElementById('btn-quick-drag-skid');
+        if (b) b.textContent = '🖐️ โหมดลากสกิด: เปิดอยู่';
+        showToast('เปิดโหมดลากสกิดแล้ว — ลากสกิดบนผังได้เลย');
+    } else {
+        exitDragMode();
+        const b = document.getElementById('btn-quick-drag-skid');
+        if (b) b.textContent = '🖐️ โหมดลากสกิด: ปิด';
+    }
+};
 
         function populateEmployeeDatalist() {
             const dl = document.getElementById('employee-datalist');
