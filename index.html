@@ -33,8 +33,16 @@
         .roof-canvas-area { cursor: crosshair; }
         .edit-mode-active .draggable-obj { cursor: move !important; outline: 2px dashed #f59e0b; outline-offset: 2px; }
         .edit-mode-active .draggable-obj:hover { outline: 2px solid #ea580c; z-index: 35 !important; }
-        .edit-mode-active .draggable-skid { cursor: move !important; outline: 1.5px dashed #0284c7; }
-        .edit-mode-active .draggable-skid:hover { outline: 2px solid #0369a1; z-index: 30 !important; transform: translate(-50%, -50%) scale(1.3); }
+        .edit-mode-active .draggable-skid {
+    cursor: move !important;
+    outline: 1.5px dashed #0284c7;
+    z-index: 22;
+}
+.edit-mode-active .draggable-skid:hover {
+    outline: 2px solid #0369a1;
+    z-index: 35 !important;
+    transform: translate(-50%, -50%) scale(1.45);
+}
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
