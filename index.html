@@ -126,7 +126,47 @@
             </div>
             <button onclick="exitDragMode()" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">บันทึกและออกจากโหมดลาก</button>
         </div>
+<!-- Edit Mode Banner & Floating Tool Palette -->
+        <div id="drag-mode-banner" class="hidden bg-amber-50 border border-amber-400 text-amber-950 rounded-2xl p-3 space-y-2.5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs md:text-sm font-semibold">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="move" class="w-4 h-4 text-amber-700"></i>
+                    <span>โหมดจัดวาง (Drag & Drop): <b>ลากเครื่องมือด้านล่างไปปล่อยบนแผนผัง</b> หรือ <b>ลากวัตถุ/สกิดที่มีอยู่บนผัง</b> เพื่อย้ายตำแหน่งได้เลย</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="openSettingsModal()" class="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold hover:bg-amber-400">เปิดตารางตั้งค่าละเอียด</button>
+                    <button type="button" onclick="exitDragMode()" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">เสร็จสิ้น / ออกจากโหมดลาก</button>
+                </div>
+            </div>
 
+            <!-- กล่องเครื่องมือสำหรับลากไปวางบนผัง (Draggable Tool Palette) -->
+            <div class="bg-white/90 border border-amber-200 rounded-xl p-2.5">
+                <div class="text-[11px] font-bold text-slate-600 mb-2">กล่องเครื่องมือ (กดค้างแล้วลากไปวางบนแผนผัง):</div>
+                <div id="tool-palette" class="flex flex-wrap gap-2 text-xs">
+                    <div draggable="true" data-tool-type="buggy" class="palette-tool cursor-grab active:cursor-grabbing px-3 py-1.5 rounded-lg bg-red-100 border-2 border-red-500 text-red-900 font-bold select-none flex items-center gap-1.5 shadow-xs">
+                        <span>🚜</span><span>ราง Buggy Car</span>
+                    </div>
+                    <div draggable="true" data-tool-type="machine" class="palette-tool cursor-grab active:cursor-grabbing px-3 py-1.5 rounded-lg bg-indigo-100 border-2 border-indigo-500 text-indigo-900 font-bold select-none flex items-center gap-1.5 shadow-xs">
+                        <span>⚙️</span><span>เครื่องจักร / ห้อง</span>
+                    </div>
+                    <div draggable="true" data-tool-type="label" class="palette-tool cursor-grab active:cursor-grabbing px-3 py-1.5 rounded-lg bg-emerald-700 border-2 border-emerald-900 text-white font-bold select-none flex items-center gap-1.5 shadow-xs">
+                        <span>🏷️</span><span>ป้ายโซน / ถนน</span>
+                    </div>
+                    <div draggable="true" data-tool-type="extinguisher" class="palette-tool cursor-grab active:cursor-grabbing px-3 py-1.5 rounded-lg bg-rose-600 border-2 border-rose-800 text-white font-bold select-none flex items-center gap-1.5 shadow-xs">
+                        <span>🧯</span><span>ถังดับเพลิง (FE)</span>
+                    </div>
+                    <div draggable="true" data-tool-type="hose" class="palette-tool cursor-grab active:cursor-grabbing px-3 py-1.5 rounded-lg bg-red-700 border-2 border-red-900 text-white font-bold select-none flex items-center gap-1.5 shadow-xs">
+                        <span>🚒</span><span>สายดับเพลิง (FH)</span>
+                    </div>
+                    <div draggable="true" data-tool-type="exit" class="palette-tool cursor-grab active:cursor-grabbing px-3 py-1.5 rounded-lg bg-emerald-600 border-2 border-emerald-800 text-white font-bold select-none flex items-center gap-1.5 shadow-xs">
+                        <span>🚪</span><span>ประตูหนีไฟ (EXIT)</span>
+                    </div>
+                    <div draggable="true" data-tool-type="gate" class="palette-tool cursor-grab active:cursor-grabbing px-3 py-1.5 rounded-lg bg-slate-700 border-2 border-slate-900 text-white font-bold select-none flex items-center gap-1.5 shadow-xs">
+                        <span>🚧</span><span>ประตูทางเข้า-ออก</span>
+                    </div>
+                </div>
+            </div>
+        </div>
         <!-- INTERACTIVE FACTORY ROOF & YARD MAP -->
         <section class="bg-white rounded-2xl shadow-md border border-slate-300 overflow-hidden flex flex-col">
             <!-- Map Toolbar -->
