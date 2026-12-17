@@ -960,10 +960,18 @@
             activeSkidDrag.el.style.left = `${newX}px`;
             activeSkidDrag.el.style.top = `${newY}px`;
 
-            activeSkidDrag.skid.xMm = Math.round((newX / PX_PER_METER) * MM_PER_METER);
+            const xMm = Math.round((newX / PX_PER_METER) * MM_PER_METER);
             const block = Math.min(3, Math.max(1, Math.floor(newY / 180) + 1));
+            const yLocalMm = Math.round(((newY - (block - 1) * 180) / PX_PER_METER) * MM_PER_METER);
+
+            activeSkidDrag.skid.xMm = xMm;
             activeSkidDrag.skid.block = block;
-            activeSkidDrag.skid.yLocalMm = Math.round(((newY - (block - 1) * 180) / PX_PER_METER) * MM_PER_METER);
+            activeSkidDrag.skid.yLocalMm = yLocalMm;
+
+            const readout = document.getElementById('cursor-info-text');
+            if (readout) {
+                readout.textContent = `กำลังลากสกิด ${activeSkidDrag.skid.code} -> Block ${block} | X: ${xMm} mm | Y: ${yLocalMm} mm`;
+            }
         }
 
         function stopDragSkid(e) {
@@ -977,11 +985,13 @@
                 el.removeEventListener('pointerup', stopDragSkid);
                 el.removeEventListener('pointercancel', stopDragSkid);
                 persistAll();
-                showToast(`ย้ายสกิด ${skid.code} สำเร็จ -> X:${skid.xMm} mm, Y:${skid.yLocalMm} mm`);
+                if (typeof renderAdminSkidTable === 'function' && document.getElementById('adm-skid-tbody')) {
+                    renderAdminSkidTable();
+                }
+                showToast(`ย้ายสกิด ${skid.code} สำเร็จ -> Block ${skid.block}, X:${skid.xMm} mm, Y:${skid.yLocalMm} mm`);
             }
             activeSkidDrag = null;
         }
-
         function resolveCoords(rawX, rawY) {
             const x = Math.max(0, Math.min(3359, rawX));
             const y = Math.max(0, Math.min(539, rawY));
