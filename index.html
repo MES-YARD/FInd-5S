@@ -33,21 +33,38 @@
             outline-offset: 2px;
             touch-action: none;
             user-select: none;
-            z-index: 25 !important;
+            z-index: 25;
         }
         .edit-mode-active .draggable-obj:hover {
             outline: 2px solid #ea580c;
-            z-index: 35 !important;
+            z-index: 40 !important;
+        }
+        .resize-handle {
+            display: none;
+            position: absolute;
+            right: -3px;
+            bottom: -3px;
+            width: 12px;
+            height: 12px;
+            background: #f59e0b;
+            border: 1.5px solid #ffffff;
+            border-radius: 3px;
+            cursor: nwse-resize !important;
+            z-index: 60;
+        }
+        .edit-mode-active .draggable-obj .resize-handle {
+            display: block;
         }
         .edit-mode-active .draggable-skid {
             cursor: move !important;
             touch-action: none;
+            user-select: none;
             outline: 1.5px dashed #0284c7;
             z-index: 22;
         }
         .edit-mode-active .draggable-skid:hover {
             outline: 2px solid #0369a1;
-            z-index: 35 !important;
+            z-index: 45 !important;
             transform: translate(-50%, -50%) scale(1.45);
         }
     </style>
@@ -878,25 +895,44 @@
                     el.textContent = obj.name;
                 }
 
-           el.addEventListener('contextmenu', ev => {
+                const rh = document.createElement('div');
+                rh.className = 'resize-handle';
+                rh.title = 'ลากมุมนี้เพื่อย่อ/ขยายขนาด';
+                rh.addEventListener('pointerdown', ev => startResizeObject(ev, obj, el));
+                el.appendChild(rh);
+
+                el.addEventListener('pointerdown', startDragObject);
+                el.addEventListener('dblclick', ev => {
                     if (!isDragMode) return;
                     ev.preventDefault();
                     ev.stopPropagation();
-                    const newName = prompt('แก้ไขชื่อ / ข้อความของวัตถุนี้:', obj.name);
-                    if (newName !== null && newName.trim() !== '') {
+                    const newName = prompt('แก้ไขชื่อ / ข้อความ (หรือพิมพ์ DEL เพื่อลบวัตถุนี้):', obj.name);
+                    if (newName === null) return;
+                    if (newName.trim().toUpperCase() === 'DEL') {
+                        mapObjects = mapObjects.filter(x => x.id !== obj.id);
+                        persistAll();
+                        renderMapObjects();
+                        if (typeof renderAdminObjectsTable === 'function' && document.getElementById('adm-objects-tbody')) renderAdminObjectsTable();
+                        showToast(`ลบ "${obj.name}" เรียบร้อยแล้ว`);
+                        return;
+                    }
+                    if (newName.trim() !== '') {
                         obj.name = newName.trim();
                         persistAll();
                         renderMapObjects();
-                        if (typeof renderAdminObjectsTable === 'function' && document.getElementById('adm-objects-tbody')) {
-                            renderAdminObjectsTable();
-                        }
+                        if (typeof renderAdminObjectsTable === 'function' && document.getElementById('adm-objects-tbody')) renderAdminObjectsTable();
                         showToast(`เปลี่ยนชื่อเป็น "${obj.name}" แล้ว`);
                     }
                 });
+                (isSafety ? safetyLayer : objLayer).appendChild(el);
+            });
+        }
 
         let activeDrag = null;
+        let activeResize = null;
+
         function startDragObject(e) {
-            if (!isDragMode) return;
+            if (!isDragMode || e.target.classList.contains('resize-handle')) return;
             e.preventDefault();
             e.stopPropagation();
             const el = e.currentTarget;
@@ -904,7 +940,7 @@
             const obj = mapObjects.find(o => o.id === id);
             if (!obj) return;
             activeDrag = { el, obj, startX: e.clientX, startY: e.clientY, origX: obj.xPx, origY: obj.yPx };
-            el.style.zIndex = '50';
+            el.style.zIndex = '55';
             window.addEventListener('pointermove', onDragObject);
             window.addEventListener('pointerup', stopDragObject);
             window.addEventListener('pointercancel', stopDragObject);
@@ -920,7 +956,7 @@
             activeDrag.el.style.top = `${activeDrag.obj.yPx}px`;
             const readout = document.getElementById('cursor-info-text');
             if (readout) {
-                readout.textContent = `กำลังย้าย: ${activeDrag.obj.name} -> X: ${activeDrag.obj.xPx}px, Y: ${activeDrag.obj.yPx}px`;
+                readout.textContent = `กำลังย้าย: ${activeDrag.obj.name} -> X: ${activeDrag.obj.xPx}px | Y: ${activeDrag.obj.yPx}px`;
             }
         }
         function stopDragObject() {
@@ -935,9 +971,50 @@
                 if (typeof renderAdminObjectsTable === 'function' && document.getElementById('adm-objects-tbody')) {
                     renderAdminObjectsTable();
                 }
-                showToast(`ย้ายตำแหน่ง ${obj.name} แล้ว (ลากย้ายต่อได้เรื่อยๆ)`);
+                showToast(`ย้ายตำแหน่ง ${obj.name} แล้ว (X:${obj.xPx}, Y:${obj.yPx})`);
             }
             activeDrag = null;
+        }
+
+        function startResizeObject(e, obj, el) {
+            if (!isDragMode) return;
+            e.preventDefault();
+            e.stopPropagation();
+            activeResize = { el, obj, startX: e.clientX, startY: e.clientY, origW: obj.w, origH: obj.h };
+            el.style.zIndex = '55';
+            window.addEventListener('pointermove', onResizeObject);
+            window.addEventListener('pointerup', stopResizeObject);
+            window.addEventListener('pointercancel', stopResizeObject);
+        }
+        function onResizeObject(e) {
+            if (!activeResize) return;
+            e.preventDefault();
+            const dx = e.clientX - activeResize.startX;
+            const dy = e.clientY - activeResize.startY;
+            activeResize.obj.w = Math.max(16, Math.round(activeResize.origW + dx));
+            activeResize.obj.h = Math.max(16, Math.round(activeResize.origH + dy));
+            activeResize.el.style.width = `${activeResize.obj.w}px`;
+            activeResize.el.style.height = `${activeResize.obj.h}px`;
+            const readout = document.getElementById('cursor-info-text');
+            if (readout) {
+                readout.textContent = `กำลังปรับขนาด: ${activeResize.obj.name} -> กว้าง ${activeResize.obj.w}px × สูง ${activeResize.obj.h}px`;
+            }
+        }
+        function stopResizeObject() {
+            if (activeResize) {
+                const { el, obj } = activeResize;
+                el.style.zIndex = '';
+                window.removeEventListener('pointermove', onResizeObject);
+                window.removeEventListener('pointerup', stopResizeObject);
+                window.removeEventListener('pointercancel', stopResizeObject);
+                activeResize = null;
+                persistAll();
+                if (typeof renderAdminObjectsTable === 'function' && document.getElementById('adm-objects-tbody')) {
+                    renderAdminObjectsTable();
+                }
+                showToast(`ปรับขนาด ${obj.name} เป็น ${obj.w}×${obj.h}px แล้ว`);
+            }
+            activeResize = null;
         }
 
         let activeSkidDrag = null;
@@ -963,19 +1040,15 @@
                 origY
             };
 
-            el.style.zIndex = '45';
-            if (el.setPointerCapture) {
-                try { el.setPointerCapture(e.pointerId); } catch (err) {}
-            }
-            el.addEventListener('pointermove', onDragSkid);
-            el.addEventListener('pointerup', stopDragSkid);
-            el.addEventListener('pointercancel', stopDragSkid);
+            el.style.zIndex = '55';
+            window.addEventListener('pointermove', onDragSkid);
+            window.addEventListener('pointerup', stopDragSkid);
+            window.addEventListener('pointercancel', stopDragSkid);
         }
 
         function onDragSkid(e) {
             if (!activeSkidDrag) return;
             e.preventDefault();
-            e.stopPropagation();
 
             const newX = Math.max(0, Math.min(3359, activeSkidDrag.origX + (e.clientX - activeSkidDrag.startX)));
             const newY = Math.max(0, Math.min(539, activeSkidDrag.origY + (e.clientY - activeSkidDrag.startY)));
@@ -997,16 +1070,14 @@
             }
         }
 
-        function stopDragSkid(e) {
+        function stopDragSkid() {
             if (activeSkidDrag) {
                 const { el, skid } = activeSkidDrag;
                 el.style.zIndex = '';
-                if (e && e.pointerId !== undefined && el.releasePointerCapture) {
-                    try { el.releasePointerCapture(e.pointerId); } catch (err) {}
-                }
-                el.removeEventListener('pointermove', onDragSkid);
-                el.removeEventListener('pointerup', stopDragSkid);
-                el.removeEventListener('pointercancel', stopDragSkid);
+                window.removeEventListener('pointermove', onDragSkid);
+                window.removeEventListener('pointerup', stopDragSkid);
+                window.removeEventListener('pointercancel', stopDragSkid);
+                activeSkidDrag = null;
                 persistAll();
                 if (typeof renderAdminSkidTable === 'function' && document.getElementById('adm-skid-tbody')) {
                     renderAdminSkidTable();
@@ -1015,6 +1086,7 @@
             }
             activeSkidDrag = null;
         }
+
         function resolveCoords(rawX, rawY) {
             const x = Math.max(0, Math.min(3359, rawX));
             const y = Math.max(0, Math.min(539, rawY));
