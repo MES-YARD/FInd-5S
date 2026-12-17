@@ -865,7 +865,7 @@
                 el.dataset.skidCode = s.code;
                 el.title = `${s.group} | Span ${s.span} | รหัส ${s.code} (ลำดับ ${s.seq})`;
                 el.textContent = s.seq;
-                el.addEventListener('mousedown', startDragSkid);
+                el.addEventListener('pointerdown', startDragSkid);
                 frag.appendChild(el);
             });
             box.appendChild(frag);
