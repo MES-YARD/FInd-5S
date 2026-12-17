@@ -536,7 +536,7 @@
                                     <th class="py-2 px-2">รูปร่าง</th>
                                     <th class="py-2 px-2">สีพื้น</th>
                                     <th class="py-2 px-2">X (px)</th>
-<th class="py-2 px-2">Y (px)</th>
+                                    <th class="py-2 px-2">Y (px)</th>
                                     <th class="py-2 px-2">กว้าง</th>
                                     <th class="py-2 px-2">ยาว/สูง</th>
                                     <th class="py-2 px-2">แสดง/ซ่อน</th>
@@ -1700,6 +1700,8 @@
                             </select>
                         </td>
                         <td class="py-1.5 px-2"><input type="color" value="${o.color || '#15803d'}" onchange="updateObj('${o.id}','color',this.value)" class="w-8 h-6 p-0 border rounded cursor-pointer"></td>
+                        <td class="py-1.5 px-2"><input type="number" value="${o.xPx}" onchange="updateObj('${o.id}','xPx',this.value)" class="w-16 px-1 py-0.5 border rounded font-mono"></td>
+                        <td class="py-1.5 px-2"><input type="number" value="${o.yPx}" onchange="updateObj('${o.id}','yPx',this.value)" class="w-16 px-1 py-0.5 border rounded font-mono"></td>
                         <td class="py-1.5 px-2"><input type="number" value="${o.w}" onchange="updateObj('${o.id}','w',this.value)" class="w-14 px-1 py-0.5 border rounded font-mono"></td>
                         <td class="py-1.5 px-2"><input type="number" value="${o.h}" onchange="updateObj('${o.id}','h',this.value)" class="w-14 px-1 py-0.5 border rounded font-mono"></td>
                         <td class="py-1.5 px-2"><button type="button" onclick="toggleObj('${o.id}')" class="px-2 py-0.5 rounded font-bold text-[10px] ${o.visible ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${o.visible ? 'แสดง' : 'ซ่อน'}</button></td>
