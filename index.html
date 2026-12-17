@@ -27,8 +27,18 @@
         .pulse-severe { animation: pulse-ring 1.5s infinite; }
 
         .roof-canvas-area { cursor: crosshair; }
-        .edit-mode-active .draggable-obj { cursor: move !important; outline: 2px dashed #f59e0b; outline-offset: 2px; }
-        .edit-mode-active .draggable-obj:hover { outline: 2px solid #ea580c; z-index: 35 !important; }
+        .edit-mode-active .draggable-obj {
+            cursor: move !important;
+            outline: 2px dashed #f59e0b;
+            outline-offset: 2px;
+            touch-action: none;
+            user-select: none;
+            z-index: 25 !important;
+        }
+        .edit-mode-active .draggable-obj:hover {
+            outline: 2px solid #ea580c;
+            z-index: 35 !important;
+        }
         .edit-mode-active .draggable-skid {
             cursor: move !important;
             touch-action: none;
