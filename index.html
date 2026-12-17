@@ -893,37 +893,37 @@
             const obj = mapObjects.find(o => o.id === id);
             if (!obj) return;
             activeDrag = { el, obj, startX: e.clientX, startY: e.clientY, origX: obj.xPx, origY: obj.yPx };
-            el.style.zIndex = '45';
-            if (el.setPointerCapture) {
-                try { el.setPointerCapture(e.pointerId); } catch (err) {}
-            }
-            el.addEventListener('pointermove', onDragObject);
-            el.addEventListener('pointerup', stopDragObject);
-            el.addEventListener('pointercancel', stopDragObject);
+            el.style.zIndex = '50';
+            window.addEventListener('pointermove', onDragObject);
+            window.addEventListener('pointerup', stopDragObject);
+            window.addEventListener('pointercancel', stopDragObject);
         }
         function onDragObject(e) {
             if (!activeDrag) return;
             e.preventDefault();
-            e.stopPropagation();
             const dx = e.clientX - activeDrag.startX;
             const dy = e.clientY - activeDrag.startY;
-            activeDrag.obj.xPx = Math.max(0, Math.round(activeDrag.origX + dx));
-            activeDrag.obj.yPx = Math.max(0, Math.round(activeDrag.origY + dy));
+            activeDrag.obj.xPx = Math.max(0, Math.min(3359, Math.round(activeDrag.origX + dx)));
+            activeDrag.obj.yPx = Math.max(0, Math.min(539, Math.round(activeDrag.origY + dy)));
             activeDrag.el.style.left = `${activeDrag.obj.xPx}px`;
             activeDrag.el.style.top = `${activeDrag.obj.yPx}px`;
+            const readout = document.getElementById('cursor-info-text');
+            if (readout) {
+                readout.textContent = `กำลังย้าย: ${activeDrag.obj.name} -> X: ${activeDrag.obj.xPx}px, Y: ${activeDrag.obj.yPx}px`;
+            }
         }
-        function stopDragObject(e) {
+        function stopDragObject() {
             if (activeDrag) {
                 const { el, obj } = activeDrag;
                 el.style.zIndex = '';
-                if (e && e.pointerId !== undefined && el.releasePointerCapture) {
-                    try { el.releasePointerCapture(e.pointerId); } catch (err) {}
-                }
-                el.removeEventListener('pointermove', onDragObject);
-                el.removeEventListener('pointerup', stopDragObject);
-                el.removeEventListener('pointercancel', stopDragObject);
+                window.removeEventListener('pointermove', onDragObject);
+                window.removeEventListener('pointerup', stopDragObject);
+                window.removeEventListener('pointercancel', stopDragObject);
                 persistAll();
-                showToast(`ย้ายตำแหน่ง ${obj.name} แล้ว`);
+                if (typeof renderAdminObjectsTable === 'function' && document.getElementById('adm-objects-tbody')) {
+                    renderAdminObjectsTable();
+                }
+                showToast(`ย้ายตำแหน่ง ${obj.name} แล้ว (X:${obj.xPx}, Y:${obj.yPx})`);
             }
             activeDrag = null;
         }
