@@ -130,10 +130,30 @@
             z-index: 65 !important;
         }
 
-        /* Live floating coordinate badge while dragging */
-        #drag-live-badge {
+        /* Alignment Guide Lines (Top-Bottom & Left-Right) */
+        .guide-line-v {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 0;
+            border-left: 1px dashed rgba(14, 165, 233, 0.55);
             pointer-events: none;
-            transform: translate(-50%, -100%);
+        }
+        .guide-line-h {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 0;
+            border-top: 1px dashed rgba(14, 165, 233, 0.55);
+            pointer-events: none;
+        }
+        .guide-line-v.is-active {
+            border-left: 1.5px dashed rgba(239, 68, 68, 0.9);
+            box-shadow: 0 0 2px rgba(255, 255, 255, 0.8);
+        }
+        .guide-line-h.is-active {
+            border-top: 1.5px dashed rgba(239, 68, 68, 0.9);
+            box-shadow: 0 0 2px rgba(255, 255, 255, 0.8);
         }
     </style>
 </head>
@@ -360,8 +380,13 @@
                             <div id="layer-coils" class="absolute inset-0 z-[6] pointer-events-none transition-opacity duration-200"></div>
                             <div id="layer-safety" class="absolute inset-0 z-[8] pointer-events-none"></div>
                             <div id="layer-leaks" class="absolute inset-0 z-[15] pointer-events-none"></div>
-                            <!-- Live Floating Coordinate Tooltip during Drag/Resize -->
-                            <div id="drag-live-badge" class="hidden absolute z-[70] bg-slate-900/95 text-amber-300 border border-amber-400 px-2.5 py-1 rounded-lg shadow-xl font-mono text-[11px] whitespace-nowrap"></div>
+                            <!-- Alignment Guide Lines Layer (Top-Bottom & Left-Right) -->
+                            <div id="guide-lines-layer" class="absolute inset-0 z-[55] pointer-events-none">
+                                <div id="guide-v-1" class="guide-line-v hidden"></div>
+                                <div id="guide-h-1" class="guide-line-h hidden"></div>
+                                <div id="guide-v-2" class="guide-line-v hidden"></div>
+                                <div id="guide-h-2" class="guide-line-h hidden"></div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -837,20 +862,47 @@
             return luminance < 0.55 ? '#ffffff' : '#0f172a';
         }
 
-        function showDragBadge(xPx, yPx, text) {
-            const badge = document.getElementById('drag-live-badge');
-            if (!badge) return;
-            const safeX = Math.max(100, Math.min(SURFACE_WIDTH - 100, xPx));
-            const safeY = Math.max(36, yPx - 8);
-            badge.style.left = `${safeX}px`;
-            badge.style.top = `${safeY}px`;
-            badge.textContent = text;
-            badge.classList.remove('hidden');
+        let nudgeGuideTimer = null;
+
+        /**
+         * Displays full-span vertical (top-bottom) and horizontal (left-right) alignment guide lines.
+         * When x2 & y2 are provided (for rectangular objects), draws guide lines along all 4 edges.
+         */
+        function showGuideLines(x1, y1, isDragging = false, x2 = null, y2 = null) {
+            const v1 = document.getElementById('guide-v-1');
+            const h1 = document.getElementById('guide-h-1');
+            const v2 = document.getElementById('guide-v-2');
+            const h2 = document.getElementById('guide-h-2');
+            if (!v1 || !h1 || !v2 || !h2) return;
+
+            const clampX = v => Math.max(0, Math.min(SURFACE_WIDTH - 1, Math.round(v)));
+            const clampY = v => Math.max(0, Math.min(SURFACE_HEIGHT - 1, Math.round(v)));
+
+            v1.style.left = `${clampX(x1)}px`;
+            h1.style.top = `${clampY(y1)}px`;
+            v1.classList.remove('hidden');
+            h1.classList.remove('hidden');
+            v1.classList.toggle('is-active', isDragging);
+            h1.classList.toggle('is-active', isDragging);
+
+            if (x2 !== null && y2 !== null) {
+                v2.style.left = `${clampX(x2)}px`;
+                h2.style.top = `${clampY(y2)}px`;
+                v2.classList.remove('hidden');
+                h2.classList.remove('hidden');
+                v2.classList.toggle('is-active', isDragging);
+                h2.classList.toggle('is-active', isDragging);
+            } else {
+                v2.classList.add('hidden');
+                h2.classList.add('hidden');
+            }
         }
 
-        function hideDragBadge() {
-            const badge = document.getElementById('drag-live-badge');
-            if (badge) badge.classList.add('hidden');
+        function hideGuideLines() {
+            ['guide-v-1', 'guide-h-1', 'guide-v-2', 'guide-h-2'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
         }
 
         /* =====================================================================
@@ -1250,7 +1302,7 @@
 
             const loc = resolveCoords(activeDrag.obj.xPx + activeDrag.obj.w / 2, activeDrag.obj.yPx + activeDrag.obj.h / 2);
             const liveText = `${activeDrag.obj.name} • X:${activeDrag.obj.xPx}px Y:${activeDrag.obj.yPx}px • B${loc.block} ${loc.pillarLabel}`;
-            showDragBadge(activeDrag.obj.xPx + activeDrag.obj.w / 2, activeDrag.obj.yPx, liveText);
+            showGuideLines(activeDrag.obj.xPx, activeDrag.obj.yPx, true, activeDrag.obj.xPx + activeDrag.obj.w, activeDrag.obj.yPx + activeDrag.obj.h);
 
             const readout = document.getElementById('cursor-info-text');
             if (readout) readout.textContent = `กำลังย้าย: ${liveText}`;
@@ -1260,7 +1312,7 @@
             window.removeEventListener('pointermove', onDragObject);
             window.removeEventListener('pointerup', stopDragObject);
             window.removeEventListener('pointercancel', stopDragObject);
-            hideDragBadge();
+            hideGuideLines();
 
             if (!activeDrag) return;
             const { el, obj, hasMoved } = activeDrag;
@@ -1319,7 +1371,7 @@
 
             syncQuickBarCoords(activeResize.obj);
             const liveText = `ปรับขนาด: ${activeResize.obj.name} • กว้าง ${activeResize.obj.w}px × สูง ${activeResize.obj.h}px`;
-            showDragBadge(activeResize.obj.xPx + activeResize.obj.w / 2, activeResize.obj.yPx, liveText);
+            showGuideLines(activeResize.obj.xPx, activeResize.obj.yPx, true, activeResize.obj.xPx + activeResize.obj.w, activeResize.obj.yPx + activeResize.obj.h);
 
             const readout = document.getElementById('cursor-info-text');
             if (readout) readout.textContent = liveText;
@@ -1329,7 +1381,7 @@
             window.removeEventListener('pointermove', onResizeObject);
             window.removeEventListener('pointerup', stopResizeObject);
             window.removeEventListener('pointercancel', stopResizeObject);
-            hideDragBadge();
+            hideGuideLines();
 
             if (!activeResize) return;
             const { el, obj } = activeResize;
@@ -1399,7 +1451,7 @@
             activeSkidDrag.skid.yLocalMm = yLocalMm;
 
             const liveText = `สกิด ${activeSkidDrag.skid.code} • Block ${block} • X:${xMm}mm, Y:${yLocalMm}mm`;
-            showDragBadge(newX, newY - 6, liveText);
+            showGuideLines(newX, newY, true);
             const readout = document.getElementById('cursor-info-text');
             if (readout) readout.textContent = `กำลังย้าย: ${liveText}`;
         }
@@ -1408,7 +1460,7 @@
             window.removeEventListener('pointermove', onDragSkid);
             window.removeEventListener('pointerup', stopDragSkid);
             window.removeEventListener('pointercancel', stopDragSkid);
-            hideDragBadge();
+            hideGuideLines();
 
             if (!activeSkidDrag) return;
             const { el, skid, hasMoved } = activeSkidDrag;
@@ -1476,7 +1528,7 @@
             });
 
             const liveText = `ย้ายหมุด • Block ${loc.block} | ${loc.pillarLabel} | คาน ${loc.beam}`;
-            showDragBadge(loc.xPx, loc.yPx - 12, liveText);
+            showGuideLines(loc.xPx, loc.yPx, true);
             const readout = document.getElementById('cursor-info-text');
             if (readout) readout.textContent = liveText;
         }
@@ -1485,7 +1537,7 @@
             window.removeEventListener('pointermove', onDragIssuePin);
             window.removeEventListener('pointerup', stopDragIssuePin);
             window.removeEventListener('pointercancel', stopDragIssuePin);
-            hideDragBadge();
+            hideGuideLines();
 
             if (!activePinDrag) return;
             const { btn, item, hasMoved } = activePinDrag;
@@ -1530,6 +1582,11 @@
                     persistAll();
                     renderMapObjects();
                     syncQuickBarCoords(obj);
+                    showGuideLines(obj.xPx, obj.yPx, true, obj.xPx + obj.w, obj.yPx + obj.h);
+                    if (nudgeGuideTimer) clearTimeout(nudgeGuideTimer);
+                    nudgeGuideTimer = setTimeout(() => {
+                        if (!activeDrag && !activeResize && !activeSkidDrag && !activePinDrag) hideGuideLines();
+                    }, 1200);
                     const readout = document.getElementById('cursor-info-text');
                     if (readout) readout.textContent = `ขยับตำแหน่ง: ${obj.name} -> X:${obj.xPx}px | Y:${obj.yPx}px`;
                 }
@@ -1577,7 +1634,14 @@
                 if (activeDrag || activeResize || activeSkidDrag || activePinDrag) return;
                 const r = surf.getBoundingClientRect();
                 const loc = resolveCoords(e.clientX - r.left, e.clientY - r.top);
+                showGuideLines(loc.xPx, loc.yPx, false);
                 readout.textContent = `Block ${loc.block} | ${loc.pillarLabel} | คาน ${loc.beam} | ${loc.areaText}`;
+            });
+
+            surf.addEventListener('mouseleave', () => {
+                if (!activeDrag && !activeResize && !activeSkidDrag && !activePinDrag) {
+                    hideGuideLines();
+                }
             });
 
             surf.addEventListener('click', e => {
