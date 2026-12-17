@@ -919,11 +919,12 @@
                 window.removeEventListener('pointermove', onDragObject);
                 window.removeEventListener('pointerup', stopDragObject);
                 window.removeEventListener('pointercancel', stopDragObject);
+                activeDrag = null;
                 persistAll();
                 if (typeof renderAdminObjectsTable === 'function' && document.getElementById('adm-objects-tbody')) {
                     renderAdminObjectsTable();
                 }
-                showToast(`ย้ายตำแหน่ง ${obj.name} แล้ว (X:${obj.xPx}, Y:${obj.yPx})`);
+                showToast(`ย้ายตำแหน่ง ${obj.name} แล้ว (ลากย้ายต่อได้เรื่อยๆ)`);
             }
             activeDrag = null;
         }
